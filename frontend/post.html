@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Post Video</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, sans-serif;
+        }
+        body {
+            background: #111422;
+            color: #ffffff;
+            min-height: 100dvh;
+            padding-bottom: 90px;
+        }
+        .container {
+            width: min(100%, 440px);
+            margin: 0 auto;
+            padding: 16px;
+        }
+        /* 顶部栏 */
+        .header-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+        .header-top h1 {
+            font-size: 22px;
+            font-weight: 700;
+        }
+        .icon-btn {
+            width: 36px;
+            height: 36px;
+            display: grid;
+            place-items: center;
+            background: transparent;
+            border: none;
+            color: #fff;
+        }
+        .icon-btn svg {
+            width: 22px;
+            height: 22px;
+        }
+        .header-top .right-txt {
+            font-size: 16px;
+            color: #ddd;
+            cursor: pointer;
+        }
+        /* 视频上传区域 */
+        .upload-wrap {
+            position: relative;
+            border-radius: 18px;
+            overflow: hidden;
+            background: linear-gradient(135deg,#202844,#382448);
+            margin-bottom: 24px;
+        }
+        .upload-box {
+            height: 240px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            cursor: pointer;
+        }
+        .upload-circle {
+            width: 72px;
+            height: 72px;
+            border: 2px solid #fff;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+        }
+        .upload-circle svg {
+            width: 34px;
+            height: 34px;
+        }
+        .upload-tip {
+            font-size: 16px;
+            color: #eee;
+        }
+        #videoFile {
+            display: none;
+        }
+        /* 表单 */
+        .form-item {
+            margin-bottom: 16px;
+        }
+        .form-label {
+            font-size: 17px;
+            margin-bottom: 6px;
+            display: inline-block;
+        }
+        .form-input, .form-select {
+            width: 100%;
+            background: rgba(255,255,255,0.07);
+            border: 1px solid rgba(255,255,255,0.14);
+            border-radius: 12px;
+            padding: 12px 14px;
+            color: #fff;
+            font-size: 15px;
+        }
+        .form-input::placeholder {
+            color: #aaa;
+        }
+        .input-wrap {
+            position: relative;
+        }
+        .input-wrap .chev {
+            position: absolute;
+            right: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 18px;
+            height: 18px;
+            pointer-events: none;
+        }
+        .row-link {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            font-size: 15px;
+            color: #ddd;
+        }
+        /* 单选区域 */
+        .radio-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 0;
+        }
+        .radio-circle {
+            width: 18px;
+            height: 18px;
+            border: 1px solid #fff;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            cursor: pointer;
+        }
+        .radio-circle.checked::after {
+            content: "";
+            width: 9px;
+            height: 9px;
+            background: #fff;
+            border-radius: 50%;
+        }
+        .checkbox-group {
+            display: flex;
+            gap: 24px;
+            margin: 8px 0 24px;
+        }
+        .check-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 15px;
+            cursor: pointer;
+        }
+        .check-circle {
+            width: 18px;
+            height: 18px;
+            border: 1px solid #fff;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+        }
+        .check-circle.checked::after {
+            content: "";
+            width: 9px;
+            height: 9px;
+            background: #fff;
+            border-radius: 50%;
+        }
+        /* 发布按钮 */
+        .post-btn-wrap {
+            display: flex;
+            justify-content: flex-end;
+            margin-bottom: 30px;
+        }
+        .post-btn {
+            padding: 14px 44px;
+            border: none;
+            border-radius: 999px;
+            font-size: 18px;
+            font-weight: bold;
+            color: #fff;
+            background: linear-gradient(90deg,#48aaff,#ff88c8);
+            box-shadow: 0 0 18px #48aaff55;
+            cursor: pointer;
+        }
+        /* 底部导航 */
+        .bottom-nav {
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 84px;
+            background: #111422;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            z-index: 10;
+        }
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 3px;
+            font-size: 11px;
+            color: #ccc;
+            cursor: pointer;
+        }
+        .nav-item.active {
+            color: #fff;
+        }
+        .nav-icon svg {
+            width: 22px;
+            height: 22px;
+        }
+        .center-plus {
+            width: 66px;
+            height: 66px;
+            border-radius: 50%;
+            background: linear-gradient(135deg,#7b42f5,#ff4893);
+            display: grid;
+            place-items: center;
+            cursor: pointer;
+        }
+        .center-plus svg {
+            width: 30px;
+            height: 30px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header-top">
+            <button class="icon-btn" aria-label="back" onclick="location.href='index.html'">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="19" y1="12" x2="5" y2="12"/>
+                    <polyline points="12 19 5 12 12 5"/>
+                </svg>
+            </button>
+            <h1 data-i18n="post_title">Post Video</h1>
+            <span class="right-txt" data-i18n="drafts">Drafts</span>
+        </div>
+
+        <div class="upload-wrap">
+            <div class="upload-box" id="uploadBox">
+                <div class="upload-circle">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="12" y1="5" x2="12" y2="19"/>
+                        <line x1="5" y1="12" x2="19" y2="12"/>
+                    </svg>
+                </div>
+                <div class="upload-tip" data-i18n="upload_tip">Tap to upload video</div>
+            </div>
+            <input type="file" id="videoFile" accept="video/*">
+        </div>
+
+        <div class="form-item">
+            <label class="form-label" data-i18n="label_title">Title:</label>
+            <div class="input-wrap">
+                <input class="form-input" type="text" placeholder="Add a title" data-i18n-placeholder="ph_title">
+                <svg class="chev" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="6 9 12 15 18 9"/>
+                </svg>
+            </div>
+        </div>
+
+        <div class="form-item">
+            <label class="form-label" data-i18n="label_topics">Topics:</label>
+            <input class="form-input" type="text" placeholder="Add hashtags" data-i18n-placeholder="ph_hashtag">
+        </div>
+
+        <div class="row-link">
+            <span data-i18n="tag_topic">Add topic tags</span>
+            <span data-i18n="tag_loc">Add location</span>
+        </div>
+        <div class="row-link">
+            <span data-i18n="add_loc">Add location</span>
+            <span data-i18n="add_loc">Add location</span>
+        </div>
+
+        <div class="radio-row">
+            <span data-i18n="public_txt">Public</span>
+            <div class="radio-circle checked" onclick="selectRadio(this)"></div>
+            <span data-i18n="adv_set">Advanced settings</span>
+        </div>
+        <div class="radio-row">
+            <span data-i18n="other_txt">Other</span>
+            <div class="radio-circle" onclick="selectRadio(this)"></div>
+        </div>
+
+        <div class="checkbox-group">
+            <div class="check-item" onclick="toggleCheck(this)">
+                <div class="check-circle"></div>
+                <span data-i18n="duet">Duet & stitch</span>
+            </div>
+            <div class="check-item" onclick="toggleCheck(this)">
+                <div class="check-circle"></div>
+                <span data-i18n="save_album">Save to album</span>
+            </div>
+        </div>
+
+        <div class="post-btn-wrap">
+            <button class="post-btn" data-i18n="btn_post" onclick="submitPost()">Post</button>
+        </div>
+    </div>
+
+    <div class="bottom-nav">
+        <div class="nav-item" onclick="location.href='index.html'">
+            <div class="nav-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                    <polyline points="9 22 9 12 15 12 15 22"/>
+                </svg>
+            </div>
+            <span data-i18n="txt_home">Home</span>
+        </div>
+        <div class="nav-item" onclick="location.href='explore.html'">
+            <div class="nav-icon">
+                <!-- 罗盘：Explore -->
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"/>
+                    <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>
+                </svg>
+            </div>
+            <span data-i18n="txt_explore">Explore</span>
+        </div>
+        <div class="center-plus active" onclick="location.href='post.html'">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="12" y1="5" x2="12" y2="19"/>
+                <line x1="5" y1="12" x2="19" y2="12"/>
+            </svg>
+        </div>
+        <div class="nav-item" onclick="location.href='messages.html'">
+            <div class="nav-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+                    <polyline points="22,6 12,13 2,6"/>
+                </svg>
+            </div>
+            <span data-i18n="txt_msg">Messages</span>
+        </div>
+        <div class="nav-item" onclick="location.href='profile.html'">
+            <div class="nav-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                    <circle cx="12" cy="7" r="4"/>
+                </svg>
+            </div>
+            <span data-i18n="txt_profile">Profile</span>
+        </div>
+    </div>
+
+    <script src="lang.js"></script>
+    <script>
+        // 上传点击
+        const uploadBox = document.getElementById("uploadBox");
+        const videoFile = document.getElementById("videoFile");
+        uploadBox.onclick = () => videoFile.click();
+        videoFile.onchange = (e) => {
+            if (e.target.files.length > 0) {
+                alert("Selected: " + e.target.files[0].name);
+            }
+        };
+
+        // 单选互斥
+        function selectRadio(el) {
+            document.querySelectorAll(".radio-circle").forEach(r => r.classList.remove("checked"));
+            el.classList.add("checked");
+        }
+
+        // 多选开关
+        function toggleCheck(item) {
+            const circle = item.querySelector(".check-circle");
+            circle.classList.toggle("checked");
+        }
+
+        // 发布占位
+        function submitPost() {
+            if (videoFile.files.length === 0) {
+                alert("Please select a video first");
+                return;
+            }
+            alert("Post feature will be connected later");
+        }
+
+        if (typeof renderLang === "function") {
+            renderLang();
+        }
+    </script>
+</body>
+</html>
