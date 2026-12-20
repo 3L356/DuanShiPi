@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>My Orders</title>
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background: #0f1220;
+    color: #fff;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    min-height: 100vh;
+  }
+
+  /* Top bar */
+  .top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 16px;
+  }
+
+  .back-btn {
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    cursor: pointer;
+  }
+
+  .top-title {
+    font-size: 22px;
+    font-weight: 700;
+  }
+
+  .top-right {
+    width: 36px;
+  }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    margin: 6px 16px 16px;
+    background: rgba(255, 255, 255, 0.06);
+    border-radius: 14px;
+    padding: 5px;
+    overflow-x: auto;
+  }
+
+  .tab-item {
+    flex: 1;
+    text-align: center;
+    padding: 10px 4px;
+    font-size: 14px;
+    color: #b8b8d4;
+    border-radius: 10px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.25s;
+  }
+
+  .tab-item.active {
+    background: linear-gradient(135deg, #6d5bd0, #9b6bd8);
+    color: #fff;
+    font-weight: 600;
+  }
+
+  /* Order list */
+  .order-list {
+    padding: 0 16px;
+  }
+
+  .order-card {
+    background: linear-gradient(135deg, rgba(80, 65, 140, 0.28), rgba(50, 45, 90, 0.28));
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 16px;
+    padding: 14px;
+    margin-bottom: 14px;
+  }
+
+  .order-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+
+  .order-no {
+    font-size: 13px;
+    color: #a9a9c7;
+  }
+
+  .order-status {
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .status-pending {
+    color: #ffc857;
+  }
+
+  .status-paid {
+    color: #5ad1ff;
+  }
+
+  .status-shipped {
+    color: #7be08a;
+  }
+
+  .status-completed {
+    color: #b8b8d4;
+  }
+
+  .status-cancelled {
+    color: #ff7b7b;
+  }
+
+  .order-body {
+    display: flex;
+  }
+
+  .product-cover {
+    width: 72px;
+    height: 72px;
+    border-radius: 12px;
+    object-fit: cover;
+    background: #2a2a3a;
+    flex-shrink: 0;
+  }
+
+  .product-info {
+    flex: 1;
+    min-width: 0;
+    margin-left: 12px;
+  }
+
+  .product-name {
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 6px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .product-spec {
+    font-size: 12px;
+    color: #a9a9c7;
+    margin-bottom: 6px;
+  }
+
+  .product-price {
+    font-size: 14px;
+    color: #fff;
+  }
+
+  .order-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+  }
+
+  .order-total {
+    font-size: 14px;
+    color: #cfcfe8;
+  }
+
+  .order-total strong {
+    color: #fff;
+    font-size: 16px;
+  }
+
+  .order-buttons {
+    display: flex;
+    gap: 8px;
+  }
+
+  .btn {
+    padding: 7px 14px;
+    border-radius: 10px;
+    font-size: 13px;
+    cursor: pointer;
+    border: none;
+  }
+
+  .btn-outline {
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    color: #cfcfe8;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, #6d5bd0, #9b6bd8);
+    color: #fff;
+  }
+
+  /* Empty state */
+  .empty {
+    text-align: center;
+    padding: 80px 20px;
+    color: #777;
+  }
+
+  .empty .icon {
+    font-size: 56px;
+    margin-bottom: 16px;
+  }
+
+  .empty .text {
+    font-size: 16px;
+    margin-bottom: 8px;
+  }
+
+  .empty .sub-text {
+    font-size: 13px;
+    color: #555;
+  }
+</style>
+</head>
+<body>
+
+  <!-- Top bar -->
+  <div class="top-bar">
+    <div class="back-btn" onclick="location.href='profile.html'">←</div>
+    <div class="top-title" data-i18n="my_orders">My Orders</div>
+    <div class="top-right"></div>
+  </div>
+
+  <!-- Status tabs -->
+  <div class="tabs">
+    <div class="tab-item active" data-status="all" data-i18n="all">All</div>
+    <div class="tab-item" data-status="pending" data-i18n="pending">Pending</div>
+    <div class="tab-item" data-status="paid" data-i18n="paid">Paid</div>
+    <div class="tab-item" data-status="shipped" data-i18n="shipped">Shipped</div>
+    <div class="tab-item" data-status="completed" data-i18n="completed">Completed</div>
+    <div class="tab-item" data-status="cancelled" data-i18n="cancelled">Cancelled</div>
+  </div>
+
+  <!-- Order list -->
+  <div class="order-list" id="orderList"></div>
+
+<script src="internal-lang.js"></script>
+<script>
+  // Empty by default — connect to API later
+  const orders = [];
+
+  const orderListEl = document.getElementById("orderList");
+  let currentStatus = "all";
+
+  function renderOrders() {
+    const filterData = currentStatus === "all"
+      ? orders
+      : orders.filter(item => item.status === currentStatus);
+
+    if (filterData.length === 0) {
+      orderListEl.innerHTML = `
+        <div class="empty">
+          <div class="icon">📦</div>
+          <div class="text" data-i18n="no_orders">No orders yet</div>
+          <div class="sub-text" data-i18n="no_orders_desc">Your orders will show up here</div>
+        </div>
+      `;
+      renderInternalLang();
+      return;
+    }
+
+    orderListEl.innerHTML = filterData.map(order => `
+      <div class="order-card">
+        <div class="order-header">
+          <div class="order-no">${tInternal("order_no")} #${order.orderNo}</div>
+          <div class="order-status status-${order.status}">${tInternal(order.status)}</div>
+        </div>
+
+        <div class="order-body">
+          <img class="product-cover" src="${order.product.cover}" alt="">
+          <div class="product-info">
+            <div class="product-name">${order.product.name}</div>
+            <div class="product-spec">${order.product.spec}</div>
+            <div class="product-price">${order.product.price}</div>
+          </div>
+        </div>
+
+        <div class="order-footer">
+          <div class="order-total">${tInternal("total")} <strong>${order.total}</strong></div>
+          <div class="order-buttons">
+            ${getButtons(order)}
+          </div>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  function getButtons(order) {
+    if (order.status === "pending") {
+      return `
+        <button class="btn btn-outline" data-i18n="cancel">Cancel</button>
+        <button class="btn btn-primary" data-i18n="pay_now">Pay Now</button>
+      `;
+    }
+
+    if (order.status === "shipped") {
+      return `
+        <button class="btn btn-outline" data-i18n="track">Track</button>
+        <button class="btn btn-primary" data-i18n="confirm">Confirm</button>
+      `;
+    }
+
+    if (order.status === "completed") {
+      return `
+        <button class="btn btn-outline" data-i18n="detail">Detail</button>
+        <button class="btn btn-primary" data-i18n="buy_again">Buy Again</button>
+      `;
+    }
+
+    return `
+      <button class="btn btn-outline" data-i18n="detail">Detail</button>
+    `;
+  }
+
+  document.querySelectorAll(".tab-item").forEach(tab => {
+    tab.onclick = function () {
+      document.querySelectorAll(".tab-item").forEach(t => t.classList.remove("active"));
+      this.classList.add("active");
+      currentStatus = this.dataset.status;
+      renderOrders();
+    };
+  });
+
+  renderOrders();
+  renderInternalLang();
+</script>
+
+</body>
+</html>
