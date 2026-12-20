@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Account Security</title>
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background: #0f1220;
+    color: #fff;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    min-height: 100vh;
+  }
+
+  /* Top bar */
+  .top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 16px;
+  }
+
+  .back-btn {
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    cursor: pointer;
+  }
+
+  .top-title {
+    font-size: 22px;
+    font-weight: 700;
+  }
+
+  .top-right {
+    width: 36px;
+  }
+
+  .content {
+    padding: 6px 16px 30px;
+  }
+
+  .section-title {
+    font-size: 14px;
+    color: #a9a9c7;
+    margin: 22px 4px 10px;
+  }
+
+  .setting-card {
+    background: linear-gradient(135deg, rgba(80, 65, 140, 0.28), rgba(50, 45, 90, 0.28));
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+
+  .setting-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 15px 16px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    cursor: pointer;
+  }
+
+  .setting-item:last-child {
+    border-bottom: none;
+  }
+
+  .setting-text {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .setting-name {
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 3px;
+  }
+
+  .setting-desc {
+    font-size: 12px;
+    color: #a9a9c7;
+    line-height: 1.4;
+  }
+
+  .setting-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: 12px;
+  }
+
+  .setting-value {
+    font-size: 13px;
+    color: #a9a9c7;
+  }
+
+  .arrow {
+    color: #777;
+    font-size: 16px;
+  }
+
+  /* Status badge */
+  .badge {
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 999px;
+  }
+
+  .badge-safe {
+    background: rgba(80, 200, 120, 0.15);
+    color: #5ed18a;
+  }
+
+  .badge-warn {
+    background: rgba(255, 180, 70, 0.15);
+    color: #ffb446;
+  }
+
+  /* Action button */
+  .action-btn {
+    width: 100%;
+    margin-top: 14px;
+    padding: 14px;
+    border: none;
+    border-radius: 14px;
+    font-size: 15px;
+    cursor: pointer;
+    background: linear-gradient(135deg, #6d5bd0, #9b6bd8);
+    color: #fff;
+  }
+
+  .danger-btn {
+    background: rgba(255, 80, 80, 0.12);
+    color: #ff7b7b;
+    border: 1px solid rgba(255, 80, 80, 0.25);
+  }
+
+  /* Login device */
+  .device-item {
+    padding: 14px 16px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  }
+
+  .device-item:last-child {
+    border-bottom: none;
+  }
+
+  .device-name {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+
+  .device-info {
+    font-size: 12px;
+    color: #a9a9c7;
+    line-height: 1.5;
+  }
+
+  .device-tag {
+    display: inline-block;
+    margin-top: 6px;
+    font-size: 11px;
+    color: #5ed18a;
+  }
+</style>
+</head>
+<body>
+
+  <!-- Top bar -->
+  <div class="top-bar">
+    <div class="back-btn" onclick="location.href='profile.html'">←</div>
+    <div class="top-title" data-i18n="account_security">Account Security</div>
+    <div class="top-right"></div>
+  </div>
+
+  <div class="content">
+
+    <!-- Login info -->
+    <div class="section-title" data-i18n="login_info">Login Info</div>
+    <div class="setting-card">
+      <div class="setting-item" onclick="changePassword()">
+        <div class="setting-text">
+          <div class="setting-name" data-i18n="password">Password</div>
+          <div class="setting-desc" data-i18n="password_desc">Last changed 30 days ago</div>
+        </div>
+        <div class="setting-right">
+          <span class="badge badge-safe" data-i18n="set">Set</span>
+          <span class="arrow">›</span>
+        </div>
+      </div>
+
+      <div class="setting-item" onclick="changePhone()">
+        <div class="setting-text">
+          <div class="setting-name" data-i18n="phone_number">Phone Number</div>
+          <div class="setting-desc" data-i18n="phone_desc">Used for login and verification</div>
+        </div>
+        <div class="setting-right">
+          <span class="setting-value">+86 138****1234</span>
+          <span class="arrow">›</span>
+        </div>
+      </div>
+
+      <div class="setting-item" onclick="changeEmail()">
+        <div class="setting-text">
+          <div class="setting-name" data-i18n="email">Email</div>
+          <div class="setting-desc" data-i18n="email_desc">Not linked</div>
+        </div>
+        <div class="setting-right">
+          <span class="badge badge-warn" data-i18n="add">Add</span>
+          <span class="arrow">›</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Two-factor -->
+    <div class="section-title" data-i18n="protection">Protection</div>
+    <div class="setting-card">
+      <div class="setting-item" onclick="toggle2FA()">
+        <div class="setting-text">
+          <div class="setting-name" data-i18n="two_fa">Two-Factor Authentication</div>
+          <div class="setting-desc" data-i18n="two_fa_desc">Require a code when signing in on a new device</div>
+        </div>
+        <div class="setting-right">
+          <span class="setting-value" id="twoFaText" data-i18n="off">Off</span>
+          <span class="arrow">›</span>
+        </div>
+      </div>
+
+      <div class="setting-item" onclick="manageRecovery()">
+        <div class="setting-text">
+          <div class="setting-name" data-i18n="recovery_code">Recovery Code</div>
+          <div class="setting-desc" data-i18n="recovery_desc">Use it if you lose access to your phone</div>
+        </div>
+        <div class="setting-right">
+          <span class="arrow">›</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Login devices -->
+    <div class="section-title" data-i18n="login_devices">Login Devices</div>
+    <div class="setting-card">
+      <div class="device-item">
+        <div class="device-name">iPhone 15</div>
+        <div class="device-info" data-i18n="device_current_info">Guangdong, China · Now active</div>
+        <span class="device-tag" data-i18n="current_device">Current device</span>
+      </div>
+
+      <div class="device-item">
+        <div class="device-name">Windows PC</div>
+        <div class="device-info" data-i18n="device_other_info">Guangdong, China · Last active 2 hours ago</div>
+      </div>
+    </div>
+
+    <button class="action-btn" id="logoutOtherBtn" data-i18n="logout_other">Log Out Other Devices</button>
+
+    <!-- Danger zone -->
+    <div class="section-title" data-i18n="account">Account</div>
+    <div class="setting-card">
+      <div class="setting-item" onclick="deactivateAccount()">
+        <div class="setting-text">
+          <div class="setting-name" data-i18n="deactivate">Deactivate Account</div>
+          <div class="setting-desc" data-i18n="deactivate_desc">Temporarily hide your profile and videos</div>
+        </div>
+        <div class="setting-right">
+          <span class="arrow">›</span>
+        </div>
+      </div>
+    </div>
+
+    <button class="action-btn danger-btn" id="deleteBtn" data-i18n="delete_account">Delete Account</button>
+
+  </div>
+
+<script src="internal-lang.js"></script>
+<script>
+  // 修改密码，后面接接口
+  function changePassword() {
+    alert(tInternal("change_password"));
+  }
+
+  // 修改手机号
+  function changePhone() {
+    alert(tInternal("change_phone"));
+  }
+
+  // 绑定邮箱
+  function changeEmail() {
+    alert(tInternal("link_email"));
+  }
+
+  // 开启 / 关闭二次验证
+  function toggle2FA() {
+    const text = document.getElementById("twoFaText");
+
+    if (text.textContent === tInternal("off")) {
+      if (confirm(tInternal("enable_2fa_confirm"))) {
+        text.textContent = tInternal("on");
+      }
+    } else {
+      if (confirm(tInternal("disable_2fa_confirm"))) {
+        text.textContent = tInternal("off");
+      }
+    }
+  }
+
+  function manageRecovery() {
+    alert(tInternal("manage_recovery"));
+  }
+
+  // 退出其他设备
+  document.getElementById("logoutOtherBtn").onclick = function () {
+    if (confirm(tInternal("logout_other_confirm"))) {
+      alert(tInternal("done"));
+    }
+  };
+
+  function deactivateAccount() {
+    if (confirm(tInternal("deactivate_confirm"))) {
+      console.log("Deactivate account");
+    }
+  }
+
+  document.getElementById("deleteBtn").onclick = function () {
+    if (confirm(tInternal("delete_confirm"))) {
+      console.log("Delete account");
+    }
+  };
+
+  renderInternalLang();
+</script>
+
+</body>
+</html>

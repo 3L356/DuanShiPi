@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Discover</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, sans-serif;
+        }
+
+        body {
+            background: #111222;
+            color: #ffffff;
+            min-height: 100dvh;
+            padding-bottom: 90px;
+        }
+
+        .container {
+            width: min(100%, 440px);
+            margin: 0 auto;
+            padding: 16px;
+        }
+
+        /* 顶部栏 */
+        .header-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .header-top h1 {
+            font-size: 22px;
+            font-weight: 700;
+        }
+
+        .icon-btn {
+            width: 36px;
+            height: 36px;
+            display: grid;
+            place-items: center;
+            background: transparent;
+            border: none;
+            color: #fff;
+            cursor: pointer;
+        }
+
+        .icon-btn svg {
+            width: 22px;
+            height: 22px;
+        }
+
+        /* 搜索框 */
+        .search-bar {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 999px;
+            display: flex;
+            align-items: center;
+            padding: 10px 14px;
+            gap: 8px;
+            margin-bottom: 18px;
+        }
+
+        .search-bar .search-ico {
+            width: 18px;
+            height: 18px;
+            flex-shrink: 0;
+        }
+
+        .search-bar input {
+            flex: 1;
+            min-width: 0;
+            background: transparent;
+            border: none;
+            outline: none;
+            color: #fff;
+            font-size: 14px;
+        }
+
+        .search-bar input::placeholder {
+            color: #bbbbbb;
+        }
+
+        .city-text {
+            font-size: 13px;
+            color: #ddd;
+            white-space: nowrap;
+        }
+
+        .check-circle {
+            width: 20px;
+            height: 20px;
+            border: 1px solid #fff;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            flex-shrink: 0;
+        }
+
+        .check-circle svg {
+            width: 12px;
+            height: 12px;
+        }
+
+        /* 分类标签 */
+        .tags-row {
+            display: flex;
+            gap: 18px;
+            overflow-x: auto;
+            padding-bottom: 8px;
+            margin-bottom: 16px;
+        }
+
+        .tags-row::-webkit-scrollbar {
+            display: none;
+        }
+
+        .tag-item {
+            font-size: 15px;
+            white-space: nowrap;
+            color: #cccccc;
+            cursor: pointer;
+        }
+
+        .tag-item.active {
+            color: #fff;
+            font-weight: bold;
+            position: relative;
+        }
+
+        .tag-item.active::after {
+            content: "";
+            width: 24px;
+            height: 2px;
+            background: #fff;
+            position: absolute;
+            bottom: -4px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        /* 网格 */
+        .grid-wrap {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .card {
+            position: relative;
+            border-radius: 16px;
+            overflow: hidden;
+            aspect-ratio: 4/5;
+            cursor: pointer;
+        }
+
+        .card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .card-info {
+            position: absolute;
+            left: 10px;
+            bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+        }
+
+        .card-avatar {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #333;
+            overflow: hidden;
+        }
+
+        .card-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .card-label {
+            background: rgba(0, 0, 0, 0.45);
+            padding: 3px 7px;
+            border-radius: 999px;
+        }
+
+        .plus-fab {
+            position: absolute;
+            right: 10px;
+            bottom: 10px;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: rgba(0, 0, 0, 0.55);
+            display: grid;
+            place-items: center;
+        }
+
+        .plus-fab svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        /* 底部导航：固定 5 等分 */
+        .bottom-nav {
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 78px;
+            background: rgba(0, 0, 0, 0.65);
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            align-items: center;
+            z-index: 10;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            font-size: 11px;
+            color: #ccc;
+            cursor: pointer;
+        }
+
+        .nav-item.active {
+            color: #fff;
+        }
+
+        .nav-item .nav-icon {
+            height: 26px;
+            display: grid;
+            place-items: center;
+        }
+
+        .nav-item .nav-icon svg {
+            width: 22px;
+            height: 22px;
+        }
+
+        .play-center {
+            width: 52px;
+            height: 52px;
+            margin: 0 auto;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #7b42f5, #ff4893);
+            display: grid;
+            place-items: center;
+            cursor: pointer;
+        }
+
+        .play-center svg {
+            width: 26px;
+            height: 26px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header-top">
+            <button class="icon-btn" aria-label="back" onclick="location.href='index.html'">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="19" y1="12" x2="5" y2="12"/>
+                    <polyline points="12 19 5 12 12 5"/>
+                </svg>
+            </button>
+            <h1 data-i18n="txt_discover">Discover</h1>
+            <button class="icon-btn" aria-label="more">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                    <circle cx="12" cy="5" r="2"/>
+                    <circle cx="12" cy="12" r="2"/>
+                    <circle cx="12" cy="19" r="2"/>
+                </svg>
+            </button>
+        </div>
+
+        <div class="search-bar">
+            <svg class="search-ico" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"/>
+                <path d="M21 21l-4.35-4.35"/>
+            </svg>
+            <input type="text" placeholder="Search videos, accounts, topics" data-i18n-placeholder="search_placeholder">
+            <span class="city-text" data-i18n="city_text">City: Shanghai</span>
+            <div class="check-circle">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="20 6 9 17 4 12"/>
+                </svg>
+            </div>
+        </div>
+
+        <div class="tags-row">
+            <div class="tag-item active" data-i18n="tag_foryou">For You</div>
+            <div class="tag-item" data-i18n="tag_dance">Dance</div>
+            <div class="tag-item" data-i18n="tag_esports">Esports</div>
+            <div class="tag-item" data-i18n="tag_music">Music</div>
+            <div class="tag-item" data-i18n="tag_travel">Travel</div>
+            <div class="tag-item" data-i18n="tag_food">Food</div>
+            <div class="tag-item" data-i18n="tag_tech">Tech</div>
+        </div>
+
+        <div class="grid-wrap">
+            <div class="card" onclick="goPlay(0)">
+                <img src="https://picsum.photos/id/237/400/500" alt="video">
+                <div class="card-info">
+                    <div class="card-avatar"><img src="https://picsum.photos/id/91/100/100" alt="avatar"></div>
+                    <span class="card-label">For You</span>
+                    <span class="card-label">Music</span>
+                </div>
+            </div>
+
+            <div class="card" onclick="goPlay(1)">
+                <img src="https://picsum.photos/id/239/400/500" alt="video">
+                <div class="card-info">
+                    <div class="card-avatar"><img src="https://picsum.photos/id/91/100/100" alt="avatar"></div>
+                    <span class="card-label">Travel</span>
+                    <span class="card-label">Tech</span>
+                </div>
+            </div>
+
+            <div class="card" onclick="goPlay(2)">
+                <img src="https://picsum.photos/id/240/400/500" alt="video">
+                <div class="card-info">
+                    <div class="card-avatar"><img src="https://picsum.photos/id/91/100/100" alt="avatar"></div>
+                    <span class="card-label">Music</span>
+                    <span class="card-label">Travel</span>
+                </div>
+            </div>
+
+            <div class="card" onclick="goPlay(3)">
+                <img src="https://picsum.photos/id/241/400/500" alt="video">
+                <div class="card-info">
+                    <div class="card-avatar"><img src="https://picsum.photos/id/91/100/100" alt="avatar"></div>
+                    <span class="card-label">Food</span>
+                    <span class="card-label">Tech</span>
+                </div>
+                <div class="plus-fab">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="12" y1="5" x2="12" y2="19"/>
+                        <line x1="5" y1="12" x2="19" y2="12"/>
+                    </svg>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="bottom-nav">
+        <div class="nav-item" onclick="location.href='index.html'">
+            <div class="nav-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                    <polyline points="9 22 9 12 15 12 15 22"/>
+                </svg>
+            </div>
+            <span data-i18n="txt_home">Home</span>
+        </div>
+
+        <div class="nav-item active">
+            <div class="nav-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"/>
+                    <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>
+                </svg>
+            </div>
+            <span data-i18n="txt_explore">Explore</span>
+        </div>
+
+        <div class="play-center" onclick="location.href='post.html'">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="12" y1="5" x2="12" y2="19"/>
+                <line x1="5" y1="12" x2="19" y2="12"/>
+            </svg>
+        </div>
+
+        <div class="nav-item" onclick="location.href='messages.html'">
+            <div class="nav-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+                    <polyline points="22,6 12,13 2,6"/>
+                </svg>
+            </div>
+            <span data-i18n="txt_msg">Messages</span>
+        </div>
+
+        <div class="nav-item" onclick="location.href='profile.html'">
+            <div class="nav-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                    <circle cx="12" cy="7" r="4"/>
+                </svg>
+            </div>
+            <span data-i18n="txt_profile">Profile</span>
+        </div>
+    </div>
+
+    <script src="lang.js"></script>
+    <script>
+        function goPlay(idx) {
+            location.href = `play.html?idx=${idx}`;
+        }
+
+        // 分类标签切换高亮
+        document.querySelectorAll(".tag-item").forEach(tag => {
+            tag.addEventListener("click", () => {
+                document.querySelectorAll(".tag-item").forEach(t => t.classList.remove("active"));
+                tag.classList.add("active");
+            });
+        });
+
+        if (typeof renderLang === "function") {
+            renderLang();
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title data-i18n="edit_profile">Edit Profile</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, sans-serif;
+        }
+
+        body {
+            background: #111422;
+            color: #fff;
+            min-height: 100dvh;
+        }
+
+        .container {
+            width: min(100%, 480px);
+            margin: 0 auto;
+            padding: 16px;
+        }
+
+        .top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .icon-btn {
+            position: absolute;
+            left: 0;
+            width: 36px;
+            height: 36px;
+            display: grid;
+            place-items: center;
+            background: transparent;
+            border: none;
+            color: #fff;
+            cursor: pointer;
+        }
+
+        .icon-btn svg {
+            width: 22px;
+            height: 22px;
+        }
+
+        h1 {
+            font-size: 22px;
+            font-weight: 700;
+        }
+
+        .card {
+            background: linear-gradient(135deg, rgba(123, 66, 245, 0.22), rgba(255, 72, 147, 0.16));
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 18px;
+            padding: 20px;
+            margin-bottom: 16px;
+        }
+
+        .avatar-row {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .avatar {
+            width: 76px;
+            height: 76px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.12);
+            display: grid;
+            place-items: center;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .avatar svg {
+            width: 38px;
+            height: 38px;
+            color: #ccc;
+        }
+
+        .avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .avatar-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .change-avatar {
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.06);
+            color: #fff;
+            padding: 8px 14px;
+            border-radius: 999px;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .field {
+            margin-bottom: 16px;
+        }
+
+        label {
+            display: block;
+            font-size: 14px;
+            margin-bottom: 8px;
+            color: #ddd;
+        }
+
+        input,
+        textarea {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 12px;
+            padding: 13px 14px;
+            color: #fff;
+            font-size: 16px;
+            outline: none;
+        }
+
+        textarea {
+            min-height: 90px;
+            resize: none;
+        }
+
+        input::placeholder,
+        textarea::placeholder {
+            color: #888;
+        }
+
+        .readonly-box {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            padding: 13px 14px;
+            color: #bbb;
+            font-size: 15px;
+        }
+
+        .err {
+            min-height: 20px;
+            color: #ff7799;
+            font-size: 13px;
+            margin-top: 6px;
+        }
+
+        .main-btn {
+            width: 100%;
+            margin-top: 8px;
+            padding: 14px;
+            border: none;
+            border-radius: 999px;
+            font-size: 17px;
+            font-weight: 700;
+            color: #fff;
+            background: linear-gradient(90deg, #7b42f5, #ff4893);
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="top-bar">
+            <button class="icon-btn" aria-label="Back" onclick="goBack()">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="19" y1="12" x2="5" y2="12"/>
+                    <polyline points="12 19 5 12 12 5"/>
+                </svg>
+            </button>
+
+            <h1 data-i18n="edit_profile">Edit Profile</h1>
+        </div>
+
+        <div class="card">
+            <div class="avatar-row">
+                <div class="avatar" id="avatarBox">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                        <circle cx="12" cy="7" r="4"/>
+                    </svg>
+                </div>
+
+                <div class="avatar-info">
+                    <button
+                        class="change-avatar"
+                        onclick="document.getElementById('avatarInput').click()"
+                        data-i18n="change_avatar"
+                    >
+                        Change avatar
+                    </button>
+                    <input type="file" id="avatarInput" accept="image/*" style="display:none">
+                </div>
+            </div>
+
+            <div class="field">
+                <label data-i18n="username">Username</label>
+                <input
+                    id="username"
+                    placeholder="Enter your username"
+                    data-i18n-placeholder="username_ph"
+                >
+            </div>
+
+            <div class="field">
+                <label data-i18n="bio">Bio</label>
+                <textarea
+                    id="bio"
+                    placeholder="Tell us about yourself"
+                    data-i18n-placeholder="bio_ph"
+                ></textarea>
+            </div>
+
+            <div class="field">
+                <label data-i18n="email_label">Email</label>
+                <div class="readonly-box" id="emailBox"></div>
+            </div>
+
+            <div class="field">
+                <label data-i18n="phone_label">Phone</label>
+                <div class="readonly-box" id="phoneBox"></div>
+            </div>
+
+            <div class="err" id="errBox"></div>
+        </div>
+
+        <button class="main-btn" onclick="saveProfile()" data-i18n="save">
+            Save
+        </button>
+    </div>
+
+    <script src="lang.js"></script>
+    <script src="internal-lang.js"></script>
+
+    <script>
+        // 安全翻译函数，防止文件没加载时报错
+        function safeT(key) {
+            if (typeof tInternal === "function") {
+                return tInternal(key);
+            }
+            return key;
+        }
+
+        function getUsers() {
+            try {
+                return JSON.parse(localStorage.getItem("demoUsers") || "[]");
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function saveUsers(list) {
+            localStorage.setItem("demoUsers", JSON.stringify(list));
+        }
+
+        function getCurrentLogin() {
+            const email = localStorage.getItem("loginEmail") || "";
+            const phone = localStorage.getItem("loginPhone") || "";
+            return { email, phone };
+        }
+
+        function findCurrentUser() {
+            const { email, phone } = getCurrentLogin();
+            const users = getUsers();
+
+            if (email) {
+                return users.find(u => u.email === email);
+            }
+
+            if (phone) {
+                return users.find(u => u.phone === phone);
+            }
+
+            return null;
+        }
+
+        function renderAvatar(avatar) {
+            const box = document.getElementById("avatarBox");
+
+            if (avatar) {
+                box.innerHTML = `<img src="${avatar}" alt="avatar">`;
+            } else {
+                box.innerHTML = `
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                        <circle cx="12" cy="7" r="4"/>
+                    </svg>
+                `;
+            }
+        }
+
+        function loadProfile() {
+            const user = findCurrentUser();
+
+            if (!user) {
+                location.href = "login.html";
+                return;
+            }
+
+            document.getElementById("username").value = user.username || "";
+            document.getElementById("bio").value = user.bio || "";
+            document.getElementById("emailBox").textContent = user.email || "-";
+            document.getElementById("phoneBox").textContent = user.phone || "-";
+
+            renderAvatar(user.avatar || "");
+        }
+
+        // 返回：有历史就返回，没有就回个人主页
+        function goBack() {
+            if (window.history.length > 1) {
+                history.back();
+            } else {
+                location.href = "profile.html";
+            }
+        }
+
+        document.getElementById("avatarInput").onchange = function (e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+
+            reader.onload = function (ev) {
+                renderAvatar(ev.target.result);
+            };
+
+            reader.readAsDataURL(file);
+        };
+
+        function saveProfile() {
+            const errBox = document.getElementById("errBox");
+            errBox.textContent = "";
+
+            const user = findCurrentUser();
+
+            if (!user) {
+                location.href = "login.html";
+                return;
+            }
+
+            const username = document.getElementById("username").value.trim();
+            const bio = document.getElementById("bio").value.trim();
+            const img = document.querySelector("#avatarBox img");
+            const avatar = img ? img.src : "";
+
+            if (!username) {
+                errBox.textContent = safeT("err_username_empty");
+                return;
+            }
+
+            const users = getUsers();
+            const target = users.find(u => {
+                if (user.email) return u.email === user.email;
+                return u.phone === user.phone;
+            });
+
+            if (target) {
+                target.username = username;
+                target.bio = bio;
+                target.avatar = avatar;
+                saveUsers(users);
+            }
+
+            // 保存成功后回个人主页
+            location.href = "profile.html";
+        }
+
+        loadProfile();
+
+        if (typeof renderLang === "function") {
+            renderLang();
+        }
+
+        if (typeof renderInternalLang === "function") {
+            renderInternalLang();
+        }
+    </script>
+</body>
+</html>
