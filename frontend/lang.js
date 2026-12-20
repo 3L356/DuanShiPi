@@ -1,0 +1,408 @@
+// ==============================================
+// 多语言配置文件 lang.js
+// 语言：zh、en、ru
+// ==============================================
+const langPack = {
+  zh: {
+    site_title: "游戏短视频",
+    site_sub: "精彩游戏片段",
+    search_placeholder: "搜索视频、账号、话题",
+    video1_title: "炫酷游戏操作",
+    video2_title: "BOSS 高光时刻",
+    footer_text: "© Game Shorts",
+
+    txt_follow: "关注",
+    txt_discover: "发现",
+    txt_nearby: "附近",
+    txt_like: "点赞",
+    txt_comment: "评论",
+    txt_save: "收藏",
+    txt_share: "分享",
+    txt_home: "首页",
+    txt_explore: "探索",
+    txt_msg: "消息",
+    txt_profile: "个人主页",
+
+    tag_foryou: "为你推荐",
+    tag_dance: "舞蹈",
+    tag_esports: "电竞",
+    tag_music: "音乐",
+    tag_travel: "旅行",
+    tag_food: "美食",
+    tag_tech: "科技",
+
+    post_title: "发布视频",
+    drafts: "草稿",
+    upload_tip: "点击上传视频",
+    label_title: "标题：",
+    ph_title: "添加标题",
+    label_topics: "话题：",
+    ph_hashtag: "添加话题标签",
+    tag_topic: "添加话题标签",
+    tag_loc: "添加位置",
+    add_loc: "添加位置",
+    public_txt: "公开",
+    adv_set: "高级设置",
+    other_txt: "其他",
+    duet: "合拍 & 拼接",
+    save_album: "保存到相册",
+    btn_post: "发布",
+
+    msg_title: "消息",
+    mark_all_read: "全部已读",
+    sys_notify: "系统通知",
+    sys_notify_text: "你的视频发布成功",
+    like_notify: "点赞通知",
+    like_notify_text: "用户A点赞了你的视频",
+    comment_notify: "评论通知",
+    comment_notify_text: "用户B评论了你：太棒了！昨天",
+    follow_notify: "关注通知",
+    follow_notify_text: "用户C关注了你",
+    monday: "周一",
+
+    profile_title: "个人主页",
+    settings: "设置",
+    go_login: "去登录",
+    logout: "退出登录",
+    edit_profile: "编辑资料",
+    posts: "作品",
+    following: "关注",
+    followers: "粉丝",
+    folkers: "访客",
+    likes: "获赞",
+    my_posts: "我的作品",
+    saved: "收藏",
+    history: "浏览记录",
+    my_orders: "我的订单",
+    privacy: "隐私设置",
+    account_security: "账号安全",
+
+    not_logged_in: "未登录",
+    login_hint: "使用手机号继续",
+    login: "登录",
+
+    tab_email: "邮箱",
+    tab_phone: "手机号",
+
+    login_title: "登录",
+    login_sub: "使用邮箱或已绑定的手机号登录",
+    email_label: "邮箱",
+    email_ph: "you@example.com",
+    password_label: "密码",
+    password_ph: "请输入密码",
+    login_btn: "登录",
+    no_account: "还没有账号？",
+    create_account: "注册账号",
+    phone_login_tip: "手机号登录需要先在个人主页绑定手机号。",
+
+    register_title: "注册",
+    register_sub: "使用邮箱创建新账号",
+    send_code: "发送验证码",
+    code_label: "邮箱验证码",
+    code_ph: "6 位验证码",
+    register_btn: "创建账号",
+    already_account: "已有账号？",
+    sign_in: "登录",
+    register_tip: "演示环境验证码会弹窗显示；正式上线由邮件服务发送。",
+    phone_register_tip: "手机号标签用于已绑定账号登录，新用户请先用邮箱注册。",
+
+    region_label: "国家 / 地区",
+    phone_label: "手机号",
+    phone_ph: "本地号码",
+
+    err_email_valid: "请输入正确的邮箱",
+    err_pwd_rule: "密码至少 6 位，必须包含字母和数字",
+    err_code_6: "请输入 6 位数字验证码",
+    err_send_code_first: "请先发送验证码",
+    err_code_wrong: "验证码错误",
+    err_email_registered: "该邮箱已经注册",
+    err_email_not_registered: "该邮箱未注册",
+    err_pwd_wrong: "密码错误",
+    err_phone_not_bound: "该手机号未绑定任何账号",
+    err_region_code: "请选择带区号的国家 / 地区",
+    err_phone_length: "本地号码长度应为 {min}{max}",
+    demo_code_tip: "演示验证码：{code}\n\n正式环境：由邮件服务发送。"
+  },
+
+  en: {
+    site_title: "Game Shorts",
+    site_sub: "Awesome gameplay clips",
+    search_placeholder: "Search videos, accounts, topics",
+    video1_title: "Cool Game Play",
+    video2_title: "Boss Fight Highlight",
+    footer_text: "© Game Shorts",
+
+    txt_follow: "Follow",
+    txt_discover: "Discover",
+    txt_nearby: "Nearby",
+    txt_like: "Like",
+    txt_comment: "Comment",
+    txt_save: "Save",
+    txt_share: "Share",
+    txt_home: "Home",
+    txt_explore: "Explore",
+    txt_msg: "Messages",
+    txt_profile: "Profile",
+
+    tag_foryou: "For You",
+    tag_dance: "Dance",
+    tag_esports: "Esports",
+    tag_music: "Music",
+    tag_travel: "Travel",
+    tag_food: "Food",
+    tag_tech: "Tech",
+
+    post_title: "Post Video",
+    drafts: "Drafts",
+    upload_tip: "Tap to upload video",
+    label_title: "Title:",
+    ph_title: "Add a title",
+    label_topics: "Topics:",
+    ph_hashtag: "Add hashtags",
+    tag_topic: "Add topic tags",
+    tag_loc: "Add location",
+    add_loc: "Add location",
+    public_txt: "Public",
+    adv_set: "Advanced settings",
+    other_txt: "Other",
+    duet: "Duet & stitch",
+    save_album: "Save to album",
+    btn_post: "Post",
+
+    msg_title: "Messages",
+    mark_all_read: "Mark all read",
+    sys_notify: "System Notification",
+    sys_notify_text: "Your post has been published successfully",
+    like_notify: "Like Notification",
+    like_notify_text: "User A liked your video",
+    comment_notify: "Comment Notification",
+    comment_notify_text: "User B commented: Great! Yesterday",
+    follow_notify: "Follow Notification",
+    follow_notify_text: "User C followed you",
+    monday: "Monday",
+
+    profile_title: "Profile",
+    settings: "Settings",
+    go_login: "Go Login",
+    logout: "Log out",
+    edit_profile: "Edit Profile",
+    posts: "Posts",
+    following: "Following",
+    followers: "Followers",
+    folkers: "Visitors",
+    likes: "Likes",
+    my_posts: "My Posts",
+    saved: "Saved",
+    history: "History",
+    my_orders: "My Orders",
+    privacy: "Privacy",
+    account_security: "Account Security",
+
+    not_logged_in: "Not logged in",
+    login_hint: "Use phone number to continue",
+    login: "Login",
+
+    tab_email: "Email",
+    tab_phone: "Phone",
+
+    login_title: "Sign In",
+    login_sub: "Sign in with your email or bound phone number.",
+    email_label: "Email",
+    email_ph: "you@example.com",
+    password_label: "Password",
+    password_ph: "Enter your password",
+    login_btn: "Sign in",
+    no_account: "New here?",
+    create_account: "Create account",
+    phone_login_tip: "Phone login works only after you bind a phone in your profile.",
+
+    register_title: "Sign Up",
+    register_sub: "Create a new account with your email.",
+    send_code: "Send code",
+    code_label: "Email verification code",
+    code_ph: "6-digit code",
+    register_btn: "Create account",
+    already_account: "Already have an account?",
+    sign_in: "Sign in",
+    register_tip: "Demo: the code is shown in an alert. Production: sent by email service.",
+    phone_register_tip: "Phone tab is for accounts that already bound a phone. New users should register with email first.",
+
+    region_label: "Country / Region",
+    phone_label: "Phone number",
+    phone_ph: "Local number",
+
+    err_email_valid: "Please enter a valid email",
+    err_pwd_rule: "Password must be at least 6 characters and contain letters + numbers",
+    err_code_6: "Please enter the 6-digit code",
+    err_send_code_first: "Please send verification code first",
+    err_code_wrong: "Verification code is wrong",
+    err_email_registered: "This email is already registered",
+    err_email_not_registered: "This email is not registered",
+    err_pwd_wrong: "Password is wrong",
+    err_phone_not_bound: "Phone not bound to any account",
+    err_region_code: "Please choose a specific region with dial code",
+    err_phone_length: "Local number length should be {min}{max}",
+    demo_code_tip: "Demo code: {code}\n\nProduction: send email here."
+  },
+
+  ru: {
+    site_title: "Game Shorts",
+    site_sub: "Крутые игровые клипы",
+    search_placeholder: "Искать видео, аккаунты, темы",
+    video1_title: "Классная игра",
+    video2_title: "Эпичная битва с боссом",
+    footer_text: "© Game Shorts",
+
+    txt_follow: "Подписаться",
+    txt_discover: "Найти",
+    txt_nearby: "Рядом",
+    txt_like: "Нравится",
+    txt_comment: "Комментарий",
+    txt_save: "Сохранить",
+    txt_share: "Поделиться",
+    txt_home: "Главная",
+    txt_explore: "Обзор",
+    txt_msg: "Сообщения",
+    txt_profile: "Профиль",
+
+    tag_foryou: "Для вас",
+    tag_dance: "Танцы",
+    tag_esports: "Киберспорт",
+    tag_music: "Музыка",
+    tag_travel: "Путешествия",
+    tag_food: "Еда",
+    tag_tech: "Технологии",
+
+    post_title: "Опубликовать видео",
+    drafts: "Черновики",
+    upload_tip: "Нажмите для загрузки видео",
+    label_title: "Заголовок:",
+    ph_title: "Добавьте заголовок",
+    label_topics: "Темы:",
+    ph_hashtag: "Добавьте хэштеги",
+    tag_topic: "Добавить теги тем",
+    tag_loc: "Добавить местоположение",
+    add_loc: "Добавить местоположение",
+    public_txt: "Публичный",
+    adv_set: "Дополнительные настройки",
+    other_txt: "Другое",
+    duet: "Дуэт и сшивание",
+    save_album: "Сохранить в альбом",
+    btn_post: "Опубликовать",
+
+    msg_title: "Сообщения",
+    mark_all_read: "Отметить всё прочитанным",
+    sys_notify: "Системное уведомление",
+    sys_notify_text: "Ваше видео успешно опубликовано",
+    like_notify: "Уведомление о лайке",
+    like_notify_text: "Пользователь А поставил лайк вашему видео",
+    comment_notify: "Уведомление о комментарии",
+    comment_notify_text: "Пользователь B прокомментировал: Отлично! Вчера",
+    follow_notify: "Уведомление о подписке",
+    follow_notify_text: "Пользователь C подписался на вас",
+    monday: "Понедельник",
+
+    profile_title: "Профиль",
+    settings: "Настройки",
+    go_login: "Войти",
+    logout: "Выйти",
+    edit_profile: "Редактировать профиль",
+    posts: "Публикации",
+    following: "Подписки",
+    followers: "Подписчики",
+    folkers: "Посетители",
+    likes: "Лайки",
+    my_posts: "Мои публикации",
+    saved: "Сохранённое",
+    history: "История",
+    my_orders: "Мои заказы",
+    privacy: "Конфиденциальность",
+    account_security: "Безопасность аккаунта",
+
+    not_logged_in: "Вы не вошли",
+    login_hint: "Войдите по номеру телефона",
+    login: "Войти",
+
+    tab_email: "Email",
+    tab_phone: "Телефон",
+
+    login_title: "Вход",
+    login_sub: "Войдите по email или привязанному номеру телефона.",
+    email_label: "Email",
+    email_ph: "you@example.com",
+    password_label: "Пароль",
+    password_ph: "Введите пароль",
+    login_btn: "Войти",
+    no_account: "Нет аккаунта?",
+    create_account: "Создать аккаунт",
+    phone_login_tip: "Вход по телефону доступен после привязки номера в профиле.",
+
+    register_title: "Регистрация",
+    register_sub: "Создайте новый аккаунт через email.",
+    send_code: "Отправить код",
+    code_label: "Код подтверждения email",
+    code_ph: "6-значный код",
+    register_btn: "Создать аккаунт",
+    already_account: "Уже есть аккаунт?",
+    sign_in: "Войти",
+    register_tip: "Демо: код показывается во всплывающем окне. В продакшене отправляется по email.",
+    phone_register_tip: "Вкладка телефона для входа уже привязанных аккаунтов. Новым пользователям сначала нужно зарегистрироваться по email.",
+
+    region_label: "Страна / Регион",
+    phone_label: "Номер телефона",
+    phone_ph: "Местный номер",
+
+    err_email_valid: "Введите корректный email",
+    err_pwd_rule: "Пароль должен быть не менее 6 символов, содержать буквы и цифры",
+    err_code_6: "Введите 6-значный код",
+    err_send_code_first: "Сначала отправьте код",
+    err_code_wrong: "Неверный код",
+    err_email_registered: "Этот email уже зарегистрирован",
+    err_email_not_registered: "Этот email не зарегистрирован",
+    err_pwd_wrong: "Пароль неправильный",
+    err_phone_not_bound: "Телефон не привязан ни к одному аккаунту",
+    err_region_code: "Выберите страну с кодом",
+    err_phone_length: "Длина местного номера: {min}{max}",
+    demo_code_tip: "Демо код: {code}\n\nВ продакшене: отправка по email."
+  }
+};
+
+function getLang() {
+  const navLang = navigator.language || navigator.userLanguage;
+  if (navLang.startsWith("zh")) return "zh";
+  if (navLang.startsWith("ru")) return "ru";
+  return "en";
+}
+
+const currentLang = getLang();
+
+function t(key, params = {}) {
+  let str = (langPack[currentLang] && langPack[currentLang][key]) || key;
+  Object.keys(params).forEach(k => {
+    str = str.replace("{" + k + "}", params[k]);
+  });
+  return str;
+}
+
+function renderLang() {
+  document.querySelectorAll("[data-i18n]").forEach(el => {
+    const key = el.dataset.i18n;
+    if (langPack[currentLang][key]) {
+      el.textContent = langPack[currentLang][key];
+    }
+  });
+
+  document.querySelectorAll("[data-i18n-placeholder]").forEach(el => {
+    const key = el.dataset.i18nPlaceholder;
+    if (langPack[currentLang][key]) {
+      el.placeholder = langPack[currentLang][key];
+    }
+  });
+
+  const titleEl = document.getElementById("site-title");
+  const subEl = document.getElementById("site-sub");
+  if (titleEl) titleEl.textContent = langPack[currentLang].site_title;
+  if (subEl) subEl.textContent = langPack[currentLang].site_sub;
+}
+
+renderLang();

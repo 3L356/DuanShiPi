@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Liked</title>
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background: #0f1220;
+    color: #fff;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    min-height: 100vh;
+  }
+
+  /* Top bar */
+  .top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 16px;
+  }
+
+  .back-btn {
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    cursor: pointer;
+  }
+
+  .top-title {
+    font-size: 22px;
+    font-weight: 700;
+  }
+
+  .top-right {
+    width: 36px;
+  }
+
+  .content {
+    padding: 6px 16px 30px;
+  }
+
+  /* Video grid */
+  .video-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+
+  .video-card {
+    background: linear-gradient(135deg, rgba(80, 65, 140, 0.28), rgba(50, 45, 90, 0.28));
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 16px;
+    overflow: hidden;
+    cursor: pointer;
+  }
+
+  .video-cover {
+    width: 100%;
+    aspect-ratio: 9 / 12;
+    background: #1a1f33;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 40px;
+  }
+
+  .video-info {
+    padding: 10px 12px;
+  }
+
+  .video-title {
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 4px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .video-meta {
+    font-size: 12px;
+    color: #a9a9c7;
+  }
+
+  /* Empty state */
+  .empty {
+    text-align: center;
+    padding: 80px 20px;
+  }
+
+  .empty-icon {
+    font-size: 56px;
+    margin-bottom: 16px;
+  }
+
+  .empty-title {
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+
+  .empty-desc {
+    font-size: 14px;
+    color: #a9a9c7;
+  }
+</style>
+</head>
+<body>
+
+  <!-- Top bar -->
+  <div class="top-bar">
+    <div class="back-btn" onclick="location.href='profile.html'">←</div>
+    <div class="top-title" data-i18n="likes">Likes</div>
+    <div class="top-right"></div>
+  </div>
+
+  <div class="content">
+    <!-- 有数据时显示这个网格 -->
+    <div class="video-grid" id="videoGrid">
+      <!-- JS 渲染视频卡片 -->
+    </div>
+
+    <!-- 暂无获赞 -->
+    <div class="empty" id="emptyBox">
+      <div class="empty-icon">❤️</div>
+      <div class="empty-title" data-i18n="no_likes">No likes yet</div>
+    </div>
+  </div>
+
+<script src="internal-lang.js"></script>
+<script>
+  // 模拟数据，后面接后端接口
+  const videoList = [];
+
+  const videoGrid = document.getElementById("videoGrid");
+  const emptyBox = document.getElementById("emptyBox");
+
+  function renderLikedVideos() {
+    videoGrid.innerHTML = "";
+
+    if (videoList.length === 0) {
+      emptyBox.style.display = "block";
+      return;
+    }
+
+    emptyBox.style.display = "none";
+
+    videoList.forEach(item => {
+      const card = document.createElement("div");
+      card.className = "video-card";
+      card.onclick = function () {
+        location.href = "play.html?id=" + item.id;
+      };
+
+      card.innerHTML = `
+        <div class="video-cover">🎬</div>
+        <div class="video-info">
+          <div class="video-title">${item.title || "Untitled"}</div>
+          <div class="video-meta">${item.views || 0} ${tInternal("views")}</div>
+        </div>
+      `;
+
+      videoGrid.appendChild(card);
+    });
+  }
+
+  renderLikedVideos();
+  renderInternalLang();
+</script>
+
+</body>
+</html>
