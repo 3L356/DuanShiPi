@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Privacy Settings</title>
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background: #0f1220;
+    color: #fff;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    min-height: 100vh;
+  }
+
+  /* Top bar */
+  .top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 16px;
+  }
+
+  .back-btn {
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    cursor: pointer;
+  }
+
+  .top-title {
+    font-size: 22px;
+    font-weight: 700;
+  }
+
+  .top-right {
+    width: 36px;
+  }
+
+  .content {
+    padding: 6px 16px 30px;
+  }
+
+  /* Section */
+  .section-title {
+    font-size: 14px;
+    color: #a9a9c7;
+    margin: 22px 4px 10px;
+  }
+
+  .setting-card {
+    background: linear-gradient(135deg, rgba(80, 65, 140, 0.28), rgba(50, 45, 90, 0.28));
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+
+  .setting-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 15px 16px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  }
+
+  .setting-item:last-child {
+    border-bottom: none;
+  }
+
+  .setting-text {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .setting-name {
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 3px;
+  }
+
+  .setting-desc {
+    font-size: 12px;
+    color: #a9a9c7;
+    line-height: 1.4;
+  }
+
+  /* Toggle switch */
+  .switch {
+    position: relative;
+    width: 46px;
+    height: 26px;
+    flex-shrink: 0;
+    margin-left: 12px;
+  }
+
+  .switch input {
+    display: none;
+  }
+
+  .slider {
+    position: absolute;
+    inset: 0;
+    background: rgba(255, 255, 255, 0.12);
+    border-radius: 26px;
+    cursor: pointer;
+    transition: 0.25s;
+  }
+
+  .slider::before {
+    content: "";
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    left: 3px;
+    top: 3px;
+    background: #fff;
+    border-radius: 50%;
+    transition: 0.25s;
+  }
+
+  .switch input:checked + .slider {
+    background: linear-gradient(135deg, #6d5bd0, #9b6bd8);
+  }
+
+  .switch input:checked + .slider::before {
+    transform: translateX(20px);
+  }
+
+  /* Select row */
+  .select-value {
+    font-size: 14px;
+    color: #a9a9c7;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: 12px;
+  }
+
+  .arrow {
+    color: #777;
+    font-size: 16px;
+  }
+
+  /* Action button */
+  .action-btn {
+    width: 100%;
+    margin-top: 14px;
+    padding: 14px;
+    border: none;
+    border-radius: 14px;
+    font-size: 15px;
+    cursor: pointer;
+    background: linear-gradient(135deg, #6d5bd0, #9b6bd8);
+    color: #fff;
+  }
+
+  .danger-btn {
+    background: rgba(255, 80, 80, 0.12);
+    color: #ff7b7b;
+    border: 1px solid rgba(255, 80, 80, 0.25);
+  }
+</style>
+</head>
+<body>
+
+  <!-- Top bar -->
+  <div class="top-bar">
+    <div class="back-btn" onclick="location.href='profile.html'">←</div>
+    <div class="top-title" data-i18n="privacy">Privacy</div>
+    <div class="top-right"></div>
+  </div>
+
+  <div class="content">
+
+    <!-- Account privacy -->
+    <div class="section-title" data-i18n="account">Account</div>
+    <div class="setting-card">
+      <div class="setting-item">
+        <div class="setting-text">
+          <div class="setting-name" data-i18n="private_account">Private Account</div>
+          <div class="setting-desc" data-i18n="private_account_desc">Only approved followers can see your content</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="privateAccount">
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="setting-item">
+        <div class="setting-text">
+          <div class="setting-name" data-i18n="show_followers">Show Followers</div>
+          <div class="setting-desc" data-i18n="show_followers_desc">Let others see your follower list</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="showFollowers" checked>
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="setting-item">
+        <div class="setting-text">
+          <div class="setting-name" data-i18n="show_following">Show Following</div>
+          <div class="setting-desc" data-i18n="show_following_desc">Let others see who you follow</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="showFollowing" checked>
+          <span class="slider"></span>
+        </label>
+      </div>
+    </div>
+
+    <!-- Content -->
+    <div class="section-title" data-i18n="content">Content</div>
+    <div class="setting-card">
+      <div class="setting-item">
+        <div class="setting-text">
+          <div class="setting-name" data-i18n="allow_duet">Allow Duet</div>
+          <div class="setting-desc" data-i18n="allow_duet_desc">Let others create duets with your videos</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="allowDuet" checked>
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="setting-item">
+        <div class="setting-text">
+          <div class="setting-name" data-i18n="allow_download">Allow Download</div>
+          <div class="setting-desc" data-i18n="allow_download_desc">Let others save your videos</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="allowDownload">
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="setting-item">
+        <div class="setting-text">
+          <div class="setting-name" data-i18n="allow_comments">Allow Comments</div>
+          <div class="setting-desc" data-i18n="allow_comments_desc">People can comment on your videos</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="allowComments" checked>
+          <span class="slider"></span>
+        </label>
+      </div>
+    </div>
+
+    <!-- Messages -->
+    <div class="section-title" data-i18n="messages">Messages</div>
+    <div class="setting-card">
+      <div class="setting-item">
+        <div class="setting-text">
+          <div class="setting-name" data-i18n="who_message">Who Can Message You</div>
+        </div>
+        <div class="select-value" id="messageScope">
+          <span id="messageScopeText" data-i18n="everyone">Everyone</span>
+          <span class="arrow">›</span>
+        </div>
+      </div>
+
+      <div class="setting-item">
+        <div class="setting-text">
+          <div class="setting-name" data-i18n="blocked_accounts">Blocked Accounts</div>
+          <div class="setting-desc" data-i18n="blocked_accounts_desc">Manage accounts you have blocked</div>
+        </div>
+        <div class="select-value">
+          <span class="arrow">›</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Data -->
+    <div class="section-title" data-i18n="data">Data</div>
+    <div class="setting-card">
+      <div class="setting-item">
+        <div class="setting-text">
+          <div class="setting-name" data-i18n="personal_recommend">Personalized Recommendations</div>
+          <div class="setting-desc" data-i18n="personal_recommend_desc">Use your activity to recommend videos</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="personalRecommend" checked>
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="setting-item">
+        <div class="setting-text">
+          <div class="setting-name" data-i18n="activity_status">Activity Status</div>
+          <div class="setting-desc" data-i18n="activity_status_desc">Show when you are online</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="activityStatus" checked>
+          <span class="slider"></span>
+        </label>
+      </div>
+    </div>
+
+    <button class="action-btn" id="saveBtn" data-i18n="save_changes">Save Changes</button>
+    <button class="action-btn danger-btn" id="deleteBtn" data-i18n="delete_account">Delete Account</button>
+
+  </div>
+
+<script src="internal-lang.js"></script>
+<script>
+  // 当前消息权限
+  let messageScope = "everyone";
+
+  // 更新消息权限显示
+  function updateMessageScope() {
+    document.getElementById("messageScopeText").textContent = tInternal(messageScope);
+  }
+
+  // Save button
+  document.getElementById("saveBtn").onclick = function () {
+    const settings = {
+      privateAccount: document.getElementById("privateAccount").checked,
+      showFollowers: document.getElementById("showFollowers").checked,
+      showFollowing: document.getElementById("showFollowing").checked,
+      allowDuet: document.getElementById("allowDuet").checked,
+      allowDownload: document.getElementById("allowDownload").checked,
+      allowComments: document.getElementById("allowComments").checked,
+      personalizedRecommend: document.getElementById("personalRecommend").checked,
+      activityStatus: document.getElementById("activityStatus").checked,
+      messageScope: messageScope
+    };
+
+    console.log("Privacy settings:", settings);
+    alert(tInternal("saved"));
+  };
+
+  // Message permission
+  document.getElementById("messageScope").onclick = function () {
+    const options = ["everyone", "followers_only", "no_one"];
+    const labels = options.map(key => tInternal(key));
+    const result = prompt(tInternal("choose_message") + "\n" + labels.join("\n"));
+
+    const index = labels.indexOf(result);
+    if (index !== -1) {
+      messageScope = options[index];
+      updateMessageScope();
+    }
+  };
+
+  document.getElementById("deleteBtn").onclick = function () {
+    if (confirm(tInternal("delete_account_confirm"))) {
+      // Connect delete account API later
+      console.log("Delete account");
+    }
+  };
+
+  renderInternalLang();
+  updateMessageScope();
+</script>
+
+</body>
+</html>
