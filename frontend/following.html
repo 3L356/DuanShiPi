@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Following</title>
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background: #0f1220;
+    color: #fff;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    min-height: 100vh;
+  }
+
+  /* Top bar */
+  .top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 16px;
+  }
+
+  .back-btn {
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    cursor: pointer;
+  }
+
+  .top-title {
+    font-size: 22px;
+    font-weight: 700;
+  }
+
+  .top-right {
+    width: 36px;
+  }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    margin: 6px 16px 16px;
+    background: rgba(255, 255, 255, 0.06);
+    border-radius: 14px;
+    padding: 5px;
+  }
+
+  .tab-item {
+    flex: 1;
+    text-align: center;
+    padding: 10px 0;
+    font-size: 15px;
+    color: #b8b8d4;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.25s;
+  }
+
+  .tab-item.active {
+    background: linear-gradient(135deg, #6d5bd0, #9b6bd8);
+    color: #fff;
+    font-weight: 600;
+  }
+
+  /* Search */
+  .search-box {
+    margin: 0 16px 16px;
+    display: flex;
+    align-items: center;
+    background: rgba(255, 255, 255, 0.06);
+    border-radius: 12px;
+    padding: 11px 14px;
+  }
+
+  .search-box span {
+    margin-right: 8px;
+    color: #888;
+  }
+
+  .search-box input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: #fff;
+    font-size: 15px;
+  }
+
+  .search-box input::placeholder {
+    color: #777;
+  }
+
+  /* User list */
+  .user-list {
+    padding: 0 16px;
+  }
+
+  .user-card {
+    display: flex;
+    align-items: center;
+    background: linear-gradient(135deg, rgba(80, 65, 140, 0.28), rgba(50, 45, 90, 0.28));
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 16px;
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+
+  .avatar {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    object-fit: cover;
+    margin-right: 14px;
+    background: #333;
+  }
+
+  .user-info {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .user-name {
+    font-size: 17px;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+
+  .user-desc {
+    font-size: 13px;
+    color: #a9a9c7;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .follow-btn {
+    padding: 8px 16px;
+    border: none;
+    border-radius: 10px;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .follow-btn.following {
+    background: rgba(255, 255, 255, 0.08);
+    color: #cfcfe8;
+  }
+
+  .follow-btn.follow {
+    background: linear-gradient(135deg, #6d5bd0, #9b6bd8);
+    color: #fff;
+  }
+
+  /* Empty state */
+  .empty {
+    text-align: center;
+    padding: 70px 20px;
+    color: #777;
+  }
+
+  .empty .icon {
+    font-size: 52px;
+    margin-bottom: 14px;
+  }
+</style>
+</head>
+<body>
+
+  <!-- Top bar -->
+  <div class="top-bar">
+    <div class="back-btn" onclick="location.href='profile.html'">←</div>
+    <div class="top-title" data-i18n="following">Following</div>
+    <div class="top-right"></div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <div class="tab-item active" data-tab="following" data-i18n="following">Following</div>
+    <div class="tab-item" data-tab="followers" data-i18n="followers">Followers</div>
+  </div>
+
+  <!-- Search -->
+  <div class="search-box">
+    <span>🔍</span>
+    <input
+      type="text"
+      id="searchInput"
+      data-i18n-placeholder="search_user"
+      placeholder="Search users"
+    >
+  </div>
+
+  <!-- User list -->
+  <div class="user-list" id="userList"></div>
+
+<script src="internal-lang.js"></script>
+<script>
+  // Mock data — replace with API data later
+  const followingData = [
+    {
+      id: 1,
+      name: "Yuo",
+      desc: "Game short video creator",
+      avatar: "https://picsum.photos/id/1005/200/200",
+      isFollowing: true
+    },
+    {
+      id: 2,
+      name: "GamePlay",
+      desc: "Daily epic gaming clips",
+      avatar: "https://picsum.photos/id/1012/200/200",
+      isFollowing: true
+    },
+    {
+      id: 3,
+      name: "MiniGames",
+      desc: "Casual mini game collection",
+      avatar: "https://picsum.photos/id/1025/200/200",
+      isFollowing: true
+    }
+  ];
+
+  const followersData = [
+    {
+      id: 4,
+      name: "Player_01",
+      desc: "Love watching game videos",
+      avatar: "https://picsum.photos/id/1011/200/200",
+      isFollowing: false
+    },
+    {
+      id: 5,
+      name: "VideoFan",
+      desc: "Short video lover",
+      avatar: "https://picsum.photos/id/1027/200/200",
+      isFollowing: true
+    }
+  ];
+
+  let currentTab = "following";
+
+  const userListEl = document.getElementById("userList");
+  const searchInput = document.getElementById("searchInput");
+
+  function renderList() {
+    const keyword = searchInput.value.trim().toLowerCase();
+    const data = currentTab === "following" ? followingData : followersData;
+
+    const filterData = data.filter(item =>
+      item.name.toLowerCase().includes(keyword)
+    );
+
+    if (filterData.length === 0) {
+      const emptyText = currentTab === "following"
+        ? tInternal("no_following")
+        : tInternal("no_followers");
+
+      userListEl.innerHTML = `
+        <div class="empty">
+          <div class="icon">👥</div>
+          <div>${emptyText}</div>
+        </div>
+      `;
+      return;
+    }
+
+    userListEl.innerHTML = filterData.map(user => `
+      <div class="user-card">
+        <img class="avatar" src="${user.avatar}" alt="">
+        <div class="user-info">
+          <div class="user-name">${user.name}</div>
+          <div class="user-desc">${user.desc}</div>
+        </div>
+        <button
+          class="follow-btn ${user.isFollowing ? 'following' : 'follow'}"
+          data-id="${user.id}"
+        >
+          ${user.isFollowing ? tInternal("following_btn") : tInternal("follow")}
+        </button>
+      </div>
+    `).join("");
+
+    document.querySelectorAll(".follow-btn").forEach(btn => {
+      btn.onclick = function () {
+        const id = Number(this.dataset.id);
+        const list = currentTab === "following" ? followingData : followersData;
+        const target = list.find(item => item.id === id);
+
+        if (!target) return;
+
+        target.isFollowing = !target.isFollowing;
+        renderList();
+      };
+    });
+  }
+
+  document.querySelectorAll(".tab-item").forEach(tab => {
+    tab.onclick = function () {
+      document.querySelectorAll(".tab-item").forEach(t => t.classList.remove("active"));
+      this.classList.add("active");
+      currentTab = this.dataset.tab;
+      searchInput.value = "";
+      renderList();
+    };
+  });
+
+  searchInput.oninput = renderList;
+
+  renderList();
+  renderInternalLang();
+</script>
+
+</body>
+</html>
