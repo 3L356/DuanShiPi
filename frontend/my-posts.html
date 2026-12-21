@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>My Posts</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, sans-serif;
+        }
+
+        body {
+            background: #111422;
+            color: #fff;
+            min-height: 100dvh;
+            padding-bottom: 40px;
+        }
+
+        .container {
+            width: min(100%, 440px);
+            margin: 0 auto;
+            padding: 16px;
+        }
+
+        .header-top {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 16px;
+            position: relative;
+        }
+
+        .icon-btn {
+            position: absolute;
+            left: 0;
+            width: 36px;
+            height: 36px;
+            display: grid;
+            place-items: center;
+            background: transparent;
+            border: none;
+            color: #fff;
+            cursor: pointer;
+        }
+
+        .icon-btn svg {
+            width: 22px;
+            height: 22px;
+        }
+
+        h1 {
+            font-size: 22px;
+            font-weight: 700;
+        }
+
+        .post-card {
+            background: linear-gradient(135deg, rgba(80, 90, 180, 0.2), rgba(160, 60, 180, 0.2));
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+            overflow: hidden;
+            margin-bottom: 14px;
+        }
+
+        .post-video {
+            width: 100%;
+            aspect-ratio: 9 / 16;
+            max-height: 420px;
+            background: #0b0d16;
+            display: block;
+        }
+
+        .post-info {
+            padding: 12px 14px;
+        }
+
+        .post-title {
+            font-size: 15px;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .post-desc {
+            font-size: 13px;
+            color: #ccc;
+            margin-bottom: 8px;
+            line-height: 1.4;
+        }
+
+        .post-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: #aaa;
+        }
+
+        .empty-box {
+            margin-top: 60px;
+            text-align: center;
+            color: #999;
+        }
+
+        .empty-box svg {
+            width: 56px;
+            height: 56px;
+            margin-bottom: 14px;
+            color: #666;
+        }
+
+        .empty-text {
+            font-size: 15px;
+            margin-bottom: 16px;
+        }
+
+        .upload-btn {
+            padding: 10px 22px;
+            border: none;
+            border-radius: 999px;
+            color: #fff;
+            font-size: 15px;
+            font-weight: 600;
+            background: linear-gradient(90deg, #7b42f5, #ff4893);
+            cursor: pointer;
+        }
+
+        .loading-text {
+            text-align: center;
+            margin-top: 60px;
+            color: #999;
+            font-size: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header-top">
+            <button class="icon-btn" aria-label="Back" onclick="goBack()">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="19" y1="12" x2="5" y2="12"/>
+                    <polyline points="12 19 5 12 12 5"/>
+                </svg>
+            </button>
+
+            <h1 data-i18n="my_posts">My Posts</h1>
+        </div>
+
+        <div id="loadingBox" class="loading-text" data-i18n="loading">Loading...</div>
+        <div id="postList"></div>
+
+        <div class="empty-box" id="emptyBox" style="display:none;">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="4" width="20" height="14" rx="2"/>
+                <path d="M10 9l5 3-5 3V9z"/>
+            </svg>
+            <div class="empty-text" data-i18n="no_posts">No posts yet</div>
+            <button class="upload-btn" onclick="location.href='post.html'" data-i18n="upload_now">
+                Upload
+            </button>
+        </div>
+    </div>
+
+    <script src="internal-lang.js"></script>
+    <script>
+        function isLoginNow() {
+            return localStorage.getItem("isLogin") === "1";
+        }
+
+        function getCurrentUserId() {
+            return localStorage.getItem("userId") || "";
+        }
+
+        function goBack() {
+            if (window.history.length > 1) {
+                history.back();
+            } else {
+                location.href = "profile.html";
+            }
+        }
+
+        function formatTime(timeStr) {
+            if (!timeStr) return "";
+            try {
+                const d = new Date(timeStr);
+                if (isNaN(d.getTime())) return timeStr;
+                return d.toLocaleString();
+            } catch (e) {
+                return timeStr;
+            }
+        }
+
+        function escapeHtml(str) {
+            return String(str || "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        function renderPosts(posts) {
+            const list = document.getElementById("postList");
+            const emptyBox = document.getElementById("emptyBox");
+            const loadingBox = document.getElementById("loadingBox");
+
+            list.innerHTML = "";
+            loadingBox.style.display = "none";
+
+            if (!posts || posts.length === 0) {
+                emptyBox.style.display = "block";
+                return;
+            }
+
+            emptyBox.style.display = "none";
+
+            posts.forEach(post => {
+                const card = document.createElement("div");
+                card.className = "post-card";
+
+                const video = document.createElement("video");
+                video.className = "post-video";
+                video.src = post.video_url;
+                video.controls = true;
+                video.playsInline = true;
+
+                const info = document.createElement("div");
+                info.className = "post-info";
+
+                const title = document.createElement("div");
+                title.className = "post-title";
+                title.textContent = post.title || "Untitled";
+
+                info.appendChild(title);
+
+                if (post.description) {
+                    const desc = document.createElement("div");
+                    desc.className = "post-desc";
+                    desc.textContent = post.description;
+                    info.appendChild(desc);
+                }
+
+                const meta = document.createElement("div");
+                meta.className = "post-meta";
+
+                const date = document.createElement("span");
+                date.textContent = formatTime(post.created_at);
+
+                const views = document.createElement("span");
+                views.textContent = (post.views || 0) + " views";
+
+                meta.appendChild(date);
+                meta.appendChild(views);
+                info.appendChild(meta);
+
+                card.appendChild(video);
+                card.appendChild(info);
+                list.appendChild(card);
+            });
+        }
+
+        async function loadMyPosts() {
+            const userId = getCurrentUserId();
+
+            if (!userId) {
+                location.href = "login.html?from=my-posts.html";
+                return;
+            }
+
+            try {
+                const res = await fetch("/api/my-videos?userId=" + encodeURIComponent(userId));
+                const data = await res.json();
+
+                if (data.ok) {
+                    renderPosts(data.videos || []);
+                } else {
+                    document.getElementById("loadingBox").style.display = "none";
+                    document.getElementById("emptyBox").style.display = "block";
+                }
+            } catch (err) {
+                document.getElementById("loadingBox").style.display = "none";
+                document.getElementById("emptyBox").style.display = "block";
+            }
+        }
+
+        if (!isLoginNow()) {
+            location.href = "login.html?from=my-posts.html";
+        } else {
+            loadMyPosts();
+        }
+
+        renderInternalLang();
+    </script>
+</body>
+</html>
