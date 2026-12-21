@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Login</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; font-family:system-ui,sans-serif; }
+body { background:#111422; color:#fff; min-height:100dvh; }
+.container { width:min(100%,440px); margin:0 auto; padding:16px; }
+.header { display:flex; align-items:center; gap:12px; margin-bottom:20px; }
+.icon-btn { width:36px; height:36px; background:transparent; border:none; color:#fff; cursor:pointer; }
+.icon-btn svg { width:22px; height:22px; }
+.header h1 { font-size:24px; font-weight:700; }
+.sub-title { color:#cfd2e2; font-size:15px; margin-bottom:20px; line-height:1.5; }
+.tabs { display:flex; background:rgba(255,255,255,0.08); border-radius:14px; padding:4px; margin-bottom:20px; }
+.tab { flex:1; text-align:center; padding:12px; border-radius:12px; font-size:16px; color:#ccc; cursor:pointer; }
+.tab.active { background:linear-gradient(135deg,#7b42f5,#ff4893); color:#fff; }
+.field-label { font-size:15px; margin-bottom:8px; display:block; }
+.input-box { width:100%; padding:14px 16px; border-radius:14px; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.1); color:#fff; font-size:16px; margin-bottom:16px; }
+.input-box::placeholder { color:#999; }
+.select-box { width:100%; padding:14px 16px; border-radius:14px; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.1); color:#fff; font-size:16px; margin-bottom:16px; }
+.select-box option { background:#1c2033; color:#fff; }
+.phone-row { display:flex; gap:10px; }
+.phone-row .select-box { width:130px; flex-shrink:0; }
+.phone-row .input-box { flex:1; }
+.login-btn { width:100%; padding:16px; border:none; border-radius:28px; background:linear-gradient(135deg,#7b42f5,#ff4893); color:#fff; font-size:18px; font-weight:bold; cursor:pointer; margin-top:8px; }
+.login-btn:disabled { opacity:0.6; cursor:not-allowed; }
+.register-line { text-align:center; margin-top:18px; color:#cfd2e2; font-size:15px; }
+.register-line a { color:#c084fc; text-decoration:none; }
+.tip-text { margin-top:18px; color:#999; font-size:14px; line-height:1.5; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <button class="icon-btn" onclick="location.href='profile.html'">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="19" y1="12" x2="5" y2="12"/>
+        <polyline points="12 19 5 12 12 5"/>
+      </svg>
+    </button>
+    <h1 data-i18n="login_title">Sign In</h1>
+  </div>
+
+  <div class="sub-title" data-i18n="login_sub">Sign in with your email or phone number.</div>
+
+  <div class="tabs">
+    <div class="tab active" id="tabEmail" onclick="switchTab('email')" data-i18n="tab_email">Email</div>
+    <div class="tab" id="tabPhone" onclick="switchTab('phone')" data-i18n="tab_phone">Phone</div>
+  </div>
+
+  <!-- Email login panel -->
+  <div id="emailPanel">
+    <label class="field-label" data-i18n="email_label">Email</label>
+    <input class="input-box" id="emailInput" type="email" data-i18n-placeholder="email_ph">
+
+    <label class="field-label" data-i18n="password_label">Password</label>
+    <input class="input-box" id="emailPwd" type="password" data-i18n-placeholder="password_ph">
+
+    <button class="login-btn" id="emailLoginBtn" onclick="loginByEmail()" data-i18n="login_btn">Sign in</button>
+  </div>
+
+  <!-- Phone login panel -->
+  <div id="phonePanel" style="display:none;">
+    <label class="field-label" data-i18n="region_label">Country / Region</label>
+    <select class="select-box" id="regionSelect"></select>
+
+    <label class="field-label" data-i18n="phone_label">Phone</label>
+    <div class="phone-row">
+      <select class="select-box" id="dialSelect"></select>
+      <input class="input-box" id="phoneInput" type="tel" data-i18n-placeholder="phone_ph">
+    </div>
+
+    <label class="field-label" data-i18n="password_label">Password</label>
+    <input class="input-box" id="phonePwd" type="password" data-i18n-placeholder="password_ph">
+
+    <button class="login-btn" id="phoneLoginBtn" onclick="loginByPhone()" data-i18n="login_btn">Sign in</button>
+  </div>
+
+  <div class="register-line">
+    <span data-i18n="no_account">New here?</span>
+    <a href="register.html" data-i18n="create_account">Create account</a>
+  </div>
+
+  <div class="tip-text" data-i18n="login_tip">Use the account you registered with.</div>
+</div>
+
+<script src="internal-lang.js"></script>
+<script>
+  // Region list
+  const regionList = [
+    { value: "CN", key: "country_china", dial: "+86" },
+    { value: "RU", key: "country_russia", dial: "+7" },
+    { value: "US_CA", key: "country_us_ca", dial: "+1" },
+    { value: "UK", key: "country_uk", dial: "+44" },
+    { value: "DE", key: "country_germany", dial: "+49" },
+    { value: "JP", key: "country_japan", dial: "+81" },
+    { value: "KR", key: "country_korea", dial: "+82" },
+    { value: "BR", key: "country_brazil", dial: "+55" },
+    { value: "IN", key: "country_india", dial: "+91" },
+    { value: "OTHER", key: "other_region", dial: "" }
+  ];
+
+  // Map backend English messages to translation keys
+  function mapApiMessage(msg) {
+    const map = {
+      "Please enter account and password": "missing_fields",
+      "Missing required fields": "missing_fields",
+      "Invalid account format": "invalid_account",
+      "Account not found": "account_not_found",
+      "Incorrect password": "incorrect_password",
+      "Login successful": "login_success",
+      "Server error": "server_error"
+    };
+
+    return map[msg] ? tInternal(map[msg]) : msg;
+  }
+
+  // Switch email / phone panel
+  function switchTab(type) {
+    const tabEmail = document.getElementById("tabEmail");
+    const tabPhone = document.getElementById("tabPhone");
+    const emailPanel = document.getElementById("emailPanel");
+    const phonePanel = document.getElementById("phonePanel");
+
+    if (type === "email") {
+      tabEmail.classList.add("active");
+      tabPhone.classList.remove("active");
+      emailPanel.style.display = "block";
+      phonePanel.style.display = "none";
+    } else {
+      tabPhone.classList.add("active");
+      tabEmail.classList.remove("active");
+      phonePanel.style.display = "block";
+      emailPanel.style.display = "none";
+    }
+  }
+
+  // Render region options
+  function renderRegionOptions() {
+    const regionSelect = document.getElementById("regionSelect");
+    const dialSelect = document.getElementById("dialSelect");
+
+    regionSelect.innerHTML = regionList.map(item =>
+      `<option value="${item.value}">${tInternal(item.key)}</option>`
+    ).join("");
+
+    dialSelect.innerHTML = regionList.map(item =>
+      `<option value="${item.dial}">${tInternal(item.key)} ${item.dial}</option>`
+    ).join("");
+
+    regionSelect.value = "CN";
+    dialSelect.value = "+86";
+  }
+
+  // Login request
+  async function sendLoginRequest(account, password) {
+    const isEmailTab = document.getElementById("emailPanel").style.display !== "none";
+    const btn = isEmailTab
+      ? document.getElementById("emailLoginBtn")
+      : document.getElementById("phoneLoginBtn");
+
+    btn.disabled = true;
+
+    try {
+      const res = await fetch("/api/login", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          account: account,
+          password: password
+        })
+      });
+
+      const data = await res.json();
+
+      if (data.ok) {
+        localStorage.setItem("isLogin", "1");
+        localStorage.setItem("userId", data.user.id);
+        localStorage.setItem("userRegion", data.user.region || "");
+
+        if (data.user.email) {
+          localStorage.setItem("loginEmail", data.user.email);
+          localStorage.removeItem("loginPhone");
+        } else if (data.user.phone) {
+          localStorage.setItem("loginPhone", data.user.phone);
+          localStorage.removeItem("loginEmail");
+        }
+
+        alert(mapApiMessage(data.message));
+        location.href = "profile.html";
+      } else {
+        alert(mapApiMessage(data.message));
+      }
+    } catch (err) {
+      alert(tInternal("network_error"));
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  // Login with email
+  function loginByEmail() {
+    const email = document.getElementById("emailInput").value.trim();
+    const password = document.getElementById("emailPwd").value;
+
+    const isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+
+    if (!isEmail) {
+      alert(tInternal("invalid_account"));
+      return;
+    }
+
+    if (password.length < 6) {
+      alert(tInternal("password_short"));
+      return;
+    }
+
+    sendLoginRequest(email, password);
+  }
+
+  // Login with phone
+  function loginByPhone() {
+    const dial = document.getElementById("dialSelect").value;
+    const phone = document.getElementById("phoneInput").value.trim();
+    const password = document.getElementById("phonePwd").value;
+
+    if (!dial) {
+      alert(tInternal("invalid_account"));
+      return;
+    }
+
+    if (!/^[0-9]{6,15}$/.test(phone)) {
+      alert(tInternal("invalid_account"));
+      return;
+    }
+
+    if (password.length < 6) {
+      alert(tInternal("password_short"));
+      return;
+    }
+
+    const fullPhone = dial + phone;
+    sendLoginRequest(fullPhone, password);
+  }
+
+  // Page load
+  renderRegionOptions();
+  renderInternalLang();
+</script>
+</body>
+</html>
