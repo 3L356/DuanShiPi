@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Post Video</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, sans-serif;
+        }
+
+        body {
+            background: #111422;
+            color: #ffffff;
+            min-height: 100dvh;
+            padding-bottom: 40px;
+        }
+
+        .container {
+            width: min(100%, 440px);
+            margin: 0 auto;
+            padding: 16px;
+        }
+
+        .header-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .header-top h1 {
+            font-size: 22px;
+            font-weight: 700;
+        }
+
+        .icon-btn {
+            width: 36px;
+            height: 36px;
+            display: grid;
+            place-items: center;
+            background: transparent;
+            border: none;
+            color: #fff;
+            cursor: pointer;
+        }
+
+        .icon-btn svg {
+            width: 22px;
+            height: 22px;
+        }
+
+        .header-top .right-txt {
+            font-size: 16px;
+            color: #ddd;
+            cursor: pointer;
+        }
+
+        .upload-wrap {
+            position: relative;
+            border-radius: 18px;
+            overflow: hidden;
+            background: linear-gradient(135deg, #202844, #382448);
+            margin-bottom: 24px;
+        }
+
+        .upload-box {
+            height: 240px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            cursor: pointer;
+        }
+
+        .upload-circle {
+            width: 72px;
+            height: 72px;
+            border: 2px solid #fff;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+        }
+
+        .upload-circle svg {
+            width: 34px;
+            height: 34px;
+        }
+
+        .upload-tip {
+            font-size: 16px;
+            color: #eee;
+        }
+
+        #videoFile {
+            display: none;
+        }
+
+        #previewVideo {
+            width: 100%;
+            height: 240px;
+            object-fit: cover;
+            display: none;
+        }
+
+        .reselect-btn {
+            position: absolute;
+            right: 12px;
+            bottom: 12px;
+            padding: 8px 14px;
+            border: none;
+            border-radius: 999px;
+            background: rgba(0, 0, 0, 0.55);
+            color: #fff;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .form-item {
+            margin-bottom: 16px;
+        }
+
+        .form-label {
+            font-size: 17px;
+            margin-bottom: 6px;
+            display: inline-block;
+        }
+
+        .form-input,
+        .form-select {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 12px;
+            padding: 12px 14px;
+            color: #fff;
+            font-size: 15px;
+        }
+
+        .form-select option {
+            color: #000;
+        }
+
+        .form-input::placeholder {
+            color: #aaa;
+        }
+
+        .row-link {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            font-size: 15px;
+            color: #ddd;
+        }
+
+        .radio-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 0;
+        }
+
+        .radio-circle {
+            width: 18px;
+            height: 18px;
+            border: 1px solid #fff;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+        }
+
+        .radio-circle.checked::after {
+            content: "";
+            width: 9px;
+            height: 9px;
+            background: #fff;
+            border-radius: 50%;
+        }
+
+        .checkbox-group {
+            display: flex;
+            gap: 24px;
+            margin: 8px 0 24px;
+        }
+
+        .check-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 15px;
+            cursor: pointer;
+        }
+
+        .check-circle {
+            width: 18px;
+            height: 18px;
+            border: 1px solid #fff;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+        }
+
+        .check-circle.checked::after {
+            content: "";
+            width: 9px;
+            height: 9px;
+            background: #fff;
+            border-radius: 50%;
+        }
+
+        .post-btn-wrap {
+            display: flex;
+            justify-content: flex-end;
+            margin-bottom: 20px;
+        }
+
+        .post-btn {
+            padding: 14px 44px;
+            border: none;
+            border-radius: 999px;
+            font-size: 18px;
+            font-weight: bold;
+            color: #fff;
+            background: linear-gradient(90deg, #48aaff, #ff88c8);
+            box-shadow: 0 0 18px #48aaff55;
+            cursor: pointer;
+        }
+
+        .post-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .upload-status {
+            margin-top: 10px;
+            font-size: 14px;
+            color: #ccc;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header-top">
+            <button class="icon-btn" aria-label="back" onclick="goBack()">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="19" y1="12" x2="5" y2="12"/>
+                    <polyline points="12 19 5 12 12 5"/>
+                </svg>
+            </button>
+            <h1 data-i18n="post_title">Post Video</h1>
+            <span class="right-txt" data-i18n="drafts">Drafts</span>
+        </div>
+
+        <div class="upload-wrap">
+            <div class="upload-box" id="uploadBox">
+                <div class="upload-circle">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="12" y1="5" x2="12" y2="19"/>
+                        <line x1="5" y1="12" x2="19" y2="12"/>
+                    </svg>
+                </div>
+                <div class="upload-tip" data-i18n="select_video">Select video</div>
+            </div>
+
+            <video id="previewVideo" playsinline webkit-playsinline controls></video>
+            <button class="reselect-btn" id="reselectBtn" style="display:none;" data-i18n="reselect">
+                Reselect
+            </button>
+
+            <input type="file" id="videoFile" accept="video/mp4,video/webm,video/quicktime">
+        </div>
+
+        <div class="upload-status" id="uploadStatus"></div>
+
+        <div class="form-item">
+            <label class="form-label" data-i18n="video_label">Video</label>
+            <select class="form-select" id="testVideoSelect">
+                <option value="">-- Select video --</option>
+            </select>
+        </div>
+
+        <div class="form-item">
+            <label class="form-label" data-i18n="label_title">Title:</label>
+            <div class="input-wrap">
+                <input class="form-input" id="titleInput" type="text" placeholder="Add a title" data-i18n-placeholder="ph_title">
+            </div>
+        </div>
+
+        <div class="form-item">
+            <label class="form-label" data-i18n="label_topics">Topics:</label>
+            <input class="form-input" id="topicInput" type="text" placeholder="Add hashtags" data-i18n-placeholder="ph_hashtag">
+        </div>
+
+        <div class="row-link">
+            <span data-i18n="tag_topic">Add topic tags</span>
+            <span data-i18n="tag_loc">Add location</span>
+        </div>
+        <div class="row-link">
+            <span data-i18n="add_loc">Add location</span>
+            <span data-i18n="add_loc">Add location</span>
+        </div>
+
+        <div class="radio-row">
+            <span data-i18n="public_txt">Public</span>
+            <div class="radio-circle checked" onclick="selectRadio(this)"></div>
+            <span data-i18n="adv_set">Advanced settings</span>
+        </div>
+        <div class="radio-row">
+            <span data-i18n="other_txt">Other</span>
+            <div class="radio-circle" onclick="selectRadio(this)"></div>
+        </div>
+
+        <div class="checkbox-group">
+            <div class="check-item" onclick="toggleCheck(this)">
+                <div class="check-circle"></div>
+                <span data-i18n="duet">Duet & stitch</span>
+            </div>
+            <div class="check-item" onclick="toggleCheck(this)">
+                <div class="check-circle"></div>
+                <span data-i18n="save_album">Save to album</span>
+            </div>
+        </div>
+
+        <div class="post-btn-wrap">
+            <button class="post-btn" id="postBtn" onclick="submitPost()" data-i18n="post_btn">Post</button>
+        </div>
+    </div>
+
+    <!-- 外部公共翻译文件 -->
+    <script src="lang.js"></script>
+    <script>
+        // 官方测试视频列表
+        const TEST_VIDEO_LIST = [
+            {
+                src: "test-videos/demo-01.mp4",
+                label: "demo-01.mp4"
+            }
+        ];
+
+        const uploadBox = document.getElementById("uploadBox");
+        const videoFile = document.getElementById("videoFile");
+        const previewVideo = document.getElementById("previewVideo");
+        const reselectBtn = document.getElementById("reselectBtn");
+        const titleInput = document.getElementById("titleInput");
+        const topicInput = document.getElementById("topicInput");
+        const testVideoSelect = document.getElementById("testVideoSelect");
+        const postBtn = document.getElementById("postBtn");
+        const uploadStatus = document.getElementById("uploadStatus");
+
+        let selectedFile = null;
+        let uploadedVideoUrl = "";
+
+        // 初始化测试视频下拉框
+        TEST_VIDEO_LIST.forEach(item => {
+            const option = document.createElement("option");
+            option.value = item.src;
+            option.textContent = item.label;
+            testVideoSelect.appendChild(option);
+        });
+
+        // 选择测试视频
+        testVideoSelect.onchange = function () {
+            const src = this.value;
+
+            // 切换测试视频后，清空本地文件
+            selectedFile = null;
+            uploadedVideoUrl = "";
+
+            if (!src) {
+                previewVideo.src = "";
+                previewVideo.style.display = "none";
+                uploadBox.style.display = "flex";
+                reselectBtn.style.display = "none";
+                uploadStatus.textContent = "";
+                return;
+            }
+
+            previewVideo.src = src;
+            previewVideo.style.display = "block";
+            uploadBox.style.display = "none";
+            reselectBtn.style.display = "block";
+            uploadStatus.textContent = "";
+
+            previewVideo.play().catch(() => {});
+        };
+
+        // 点击上传区域
+        uploadBox.onclick = () => videoFile.click();
+        reselectBtn.onclick = () => videoFile.click();
+
+        // 选择本地视频
+        videoFile.onchange = (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            selectedFile = file;
+            uploadedVideoUrl = "";
+
+            // 本地预览，不提交 blob 地址
+            const tempUrl = URL.createObjectURL(file);
+            previewVideo.src = tempUrl;
+            previewVideo.style.display = "block";
+            uploadBox.style.display = "none";
+            reselectBtn.style.display = "block";
+
+            // 选择本地视频后，清空测试视频下拉
+            testVideoSelect.value = "";
+
+            uploadStatus.textContent = t("video_selected_tip");
+            previewVideo.play().catch(() => {});
+        };
+
+        function selectRadio(el) {
+            document.querySelectorAll(".radio-circle").forEach(r => r.classList.remove("checked"));
+            el.classList.add("checked");
+        }
+
+        function toggleCheck(item) {
+            const circle = item.querySelector(".check-circle");
+            circle.classList.toggle("checked");
+        }
+
+        function getCurrentUserId() {
+            return localStorage.getItem("userId") || "";
+        }
+
+        // 后端报错消息映射到翻译 key
+        function mapApiMessage(msg) {
+            const map = {
+                "Missing user": "missing_user",
+                "Title is required": "title_required",
+                "Video file is required": "video_url_required",
+                "Video URL is required": "video_url_required",
+                "User not found": "account_not_found",
+                "Video published successfully": "publish_success",
+                "Video uploaded successfully": "publish_success",
+                "Server error": "server_error"
+            };
+
+            if (map[msg]) {
+                return t(map[msg]);
+            }
+
+            return msg;
+        }
+
+        function goBack() {
+            if (window.history.length > 1) {
+                history.back();
+            } else {
+                location.href = "index.html";
+            }
+        }
+
+        // 上传本地视频到 GitHub
+        async function uploadVideoToGitHub() {
+            if (!selectedFile) {
+                return "";
+            }
+
+            const userId = getCurrentUserId();
+            const formData = new FormData();
+
+            formData.append("video", selectedFile);
+            formData.append("userId", userId);
+
+            uploadStatus.textContent = t("uploading_video");
+
+            const res = await fetch("/api/upload-video", {
+                method: "POST",
+                body: formData
+            });
+
+            const data = await res.json();
+
+            if (!data.ok) {
+                throw new Error(data.message || t("upload_failed"));
+            }
+
+            uploadedVideoUrl = data.videoUrl;
+            uploadStatus.textContent = t("upload_complete");
+
+            return uploadedVideoUrl;
+        }
+
+        // 发布
+        async function submitPost() {
+            const userId = getCurrentUserId();
+            const title = titleInput.value.trim();
+            const topics = topicInput.value.trim();
+
+            if (!userId) {
+                alert(t("please_login"));
+                location.href = "login.html";
+                return;
+            }
+
+            if (!title) {
+                alert(t("title_required"));
+                return;
+            }
+
+            let videoUrl = "";
+
+            // 优先使用测试视频
+            if (testVideoSelect.value) {
+                videoUrl = testVideoSelect.value;
+            } else {
+                // 本地视频先上传 GitHub
+                if (!selectedFile) {
+                    alert(t("video_url_required"));
+                    return;
+                }
+
+                try {
+                    videoUrl = uploadedVideoUrl || await uploadVideoToGitHub();
+                } catch (err) {
+                    alert(err.message || t("upload_failed"));
+                    return;
+                }
+            }
+
+            if (!videoUrl) {
+                alert(t("video_url_required"));
+                return;
+            }
+
+            postBtn.disabled = true;
+            uploadStatus.textContent = t("publishing");
+
+            try {
+                const res = await fetch("/api/publish", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        userId,
+                        title,
+                        description: topics,
+                        videoUrl,
+                        coverUrl: "",
+                        duration: 0,
+                        category: "game"
+                    })
+                });
+
+                const data = await res.json();
+
+                if (data.ok) {
+                    alert(mapApiMessage(data.message));
+                    location.href = "my-posts.html";
+                } else {
+                    alert(mapApiMessage(data.message));
+                }
+            } catch (err) {
+                alert(err.message || t("network_error"));
+            } finally {
+                postBtn.disabled = false;
+            }
+        }
+
+        // lang.js 加载后再渲染一次，保证动态状态文字也正常
+        renderLang();
+    </script>
+</body>
+</html>
