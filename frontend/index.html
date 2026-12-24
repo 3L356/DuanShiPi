@@ -2,11 +2,9 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <!-- 手机端适配：禁止缩放，铺满屏幕 -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Game Shorts</title>
     <style>
-        /* 全局重置 */
         * {
             margin: 0;
             padding: 0;
@@ -21,7 +19,6 @@
             overflow: hidden;
         }
 
-        /* 视频流容器：垂直滚动 + 吸附 */
         .feed-wrap {
             width: 100vw;
             height: 100dvh;
@@ -30,7 +27,6 @@
             -webkit-overflow-scrolling: touch;
         }
 
-        /* 单个视频页面 */
         .feed-item {
             width: 100vw;
             height: 100dvh;
@@ -41,7 +37,6 @@
             overflow: hidden;
         }
 
-        /* 视频铺满整个屏幕 */
         video {
             position: absolute;
             inset: 0;
@@ -51,7 +46,37 @@
             z-index: 1;
         }
 
-        /* 点击遮罩：用来控制播放暂停 */
+        .loading-tip,
+        .empty-tip,
+        .error-tip {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 40px;
+            color: #bbb;
+            z-index: 10;
+        }
+
+        .loading-tip .big,
+        .empty-tip .big,
+        .error-tip .big {
+            font-size: 18px;
+            color: #fff;
+            margin-bottom: 10px;
+        }
+
+        .loading-tip .small,
+        .empty-tip .small,
+        .error-tip .small {
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        /* 中间播放按钮 */
         .play-mask {
             position: absolute;
             inset: 0;
@@ -62,7 +87,6 @@
             background: rgba(0, 0, 0, 0.15);
         }
 
-        /* 中间播放图标 */
         .play-icon {
             width: 72px;
             height: 72px;
@@ -79,43 +103,10 @@
             fill: #fff;
         }
 
-        /* 正在播放时隐藏中间图标 */
         .feed-item.playing .play-mask {
             display: none;
         }
 
-        /* 加载、空数据、错误提示 */
-        .loading-tip,
-        .empty-tip,
-        .error-tip {
-            position: absolute;
-            inset: 0;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            gap: 12px;
-            text-align: center;
-            padding: 40px;
-            color: #bbb;
-            z-index: 10;
-        }
-
-        .loading-tip .big,
-        .empty-tip .big,
-        .error-tip .big {
-            font-size: 18px;
-            color: #fff;
-        }
-
-        .loading-tip .small,
-        .empty-tip .small,
-        .error-tip .small {
-            font-size: 14px;
-            line-height: 1.6;
-        }
-
-        /* 顶部导航：关注 / 发现 / 附近 */
         .top-bar {
             position: absolute;
             top: 36px;
@@ -134,7 +125,6 @@
             text-decoration: underline;
         }
 
-        /* 右侧操作栏 */
         .side-actions {
             position: absolute;
             right: 14px;
@@ -167,7 +157,6 @@
             height: 26px;
         }
 
-        /* 左下角视频信息 */
         .bottom-info {
             position: absolute;
             left: 16px;
@@ -219,7 +208,7 @@
             font-size: 14px;
         }
 
-        /* 底部导航栏 */
+        /* 底部导航 */
         .bottom-nav {
             position: absolute;
             left: 0;
@@ -255,7 +244,6 @@
             height: 22px;
         }
 
-        /* 中间发布按钮 */
         .play-center {
             width: 52px;
             height: 52px;
@@ -272,7 +260,6 @@
             height: 26px;
         }
 
-        /* 电脑端上下切换按钮 */
         .nav-up,
         .nav-down {
             display: none;
@@ -296,7 +283,6 @@
             top: 55%;
         }
 
-        /* 宽屏才显示上下按钮 */
         @media (min-width: 720px) {
             .nav-up,
             .nav-down {
@@ -306,7 +292,6 @@
     </style>
 </head>
 <body>
-    <!-- 视频列表容器 -->
     <div class="feed-wrap" id="feedWrap">
         <div class="loading-tip">
             <div class="big">Loading...</div>
@@ -314,37 +299,26 @@
         </div>
     </div>
 
-    <!-- 多语言脚本 -->
     <script src="lang.js"></script>
     <script>
-        // 当前视频下标
+        const feedWrap = document.getElementById("feedWrap");
         let currentIndex = 0;
-
-        // 从接口获取的视频列表
         let videoList = [];
 
-        /**
-         * 转义 HTML，防止标题里的特殊字符破坏页面
-         */
         function escapeHtml(str) {
             return String(str || "")
-                .replace(/&/g, "&")
-                .replace(/</g, "<")
-                .replace(/>/g, ">")
-                .replace(/"/g, """)
-                .replace(/'/g, "'");
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#39;");
         }
 
-        /**
-         * 从后端接口加载视频
-         * 接口：/api/videos
-         */
         async function loadVideos() {
             try {
                 const res = await fetch("/api/videos");
                 const data = await res.json();
 
-                // 接口返回失败
                 if (!data.ok) {
                     feedWrap.innerHTML = `
                         <div class="error-tip">
@@ -355,10 +329,8 @@
                     return;
                 }
 
-                // 保存视频数据
                 videoList = data.videos || [];
 
-                // 没有视频
                 if (videoList.length === 0) {
                     feedWrap.innerHTML = `
                         <div class="empty-tip">
@@ -369,14 +341,10 @@
                     return;
                 }
 
-                // 渲染页面
                 renderFeed();
-
-                // 播放当前视频
                 syncPlay();
 
             } catch (err) {
-                // 网络错误
                 feedWrap.innerHTML = `
                     <div class="error-tip">
                         <div class="big">Network error</div>
@@ -387,9 +355,6 @@
             }
         }
 
-        /**
-         * 根据 videoList 渲染所有视频卡片
-         */
         function renderFeed() {
             feedWrap.innerHTML = "";
 
@@ -398,14 +363,12 @@
                 div.className = "feed-item";
                 div.dataset.index = idx;
 
-                // 处理字段
                 const title = escapeHtml(item.title || "");
                 const description = escapeHtml(item.description || "");
                 const videoUrl = escapeHtml(item.video_url || "");
                 const category = escapeHtml(item.category || "game");
 
                 div.innerHTML = `
-                    <!-- 视频 -->
                     <video
                         loop
                         playsinline
@@ -414,7 +377,6 @@
                         data-src="${videoUrl}"
                     ></video>
 
-                    <!-- 播放遮罩 -->
                     <div class="play-mask">
                         <div class="play-icon">
                             <svg viewBox="0 0 24 24">
@@ -423,16 +385,13 @@
                         </div>
                     </div>
 
-                    <!-- 顶部导航 -->
                     <div class="top-bar">
                         <span data-i18n="txt_follow">Follow</span>
                         <span class="active" data-i18n="txt_discover">Discover</span>
                         <span data-i18n="txt_nearby">Nearby</span>
                     </div>
 
-                    <!-- 右侧操作按钮 -->
                     <div class="side-actions">
-                        <!-- 点赞 -->
                         <div class="action-btn">
                             <div class="icon">
                                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
@@ -442,7 +401,6 @@
                             <span data-i18n="txt_like">Like</span>
                         </div>
 
-                        <!-- 评论 -->
                         <div class="action-btn">
                             <div class="icon">
                                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -452,7 +410,6 @@
                             <span data-i18n="txt_comment">Comment</span>
                         </div>
 
-                        <!-- 收藏 -->
                         <div class="action-btn">
                             <div class="icon">
                                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -462,7 +419,6 @@
                             <span data-i18n="txt_save">Save</span>
                         </div>
 
-                        <!-- 分享 -->
                         <div class="action-btn">
                             <div class="icon">
                                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -475,7 +431,6 @@
                         </div>
                     </div>
 
-                    <!-- 视频信息 -->
                     <div class="bottom-info">
                         <div class="author-row">
                             <div class="avatar">G</div>
@@ -486,9 +441,7 @@
                         <div class="tags">#${category} #Shorts #Clip</div>
                     </div>
 
-                    <!-- 底部导航 -->
                     <div class="bottom-nav">
-                        <!-- 首页 -->
                         <div class="nav-item active" onclick="location.href='index.html'">
                             <div class="nav-icon">
                                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -499,7 +452,6 @@
                             <span data-i18n="txt_home">Home</span>
                         </div>
 
-                        <!-- 探索 -->
                         <div class="nav-item" onclick="location.href='explore.html'">
                             <div class="nav-icon">
                                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -510,7 +462,6 @@
                             <span data-i18n="txt_explore">Explore</span>
                         </div>
 
-                        <!-- 发布 -->
                         <div class="play-center" onclick="location.href='post.html'">
                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <line x1="12" y1="5" x2="12" y2="19"/>
@@ -518,7 +469,6 @@
                             </svg>
                         </div>
 
-                        <!-- 消息 -->
                         <div class="nav-item" onclick="location.href='messages.html'">
                             <div class="nav-icon">
                                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -529,7 +479,6 @@
                             <span data-i18n="txt_msg">Messages</span>
                         </div>
 
-                        <!-- 个人主页 -->
                         <div class="nav-item" onclick="location.href='profile.html'">
                             <div class="nav-icon">
                                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -541,12 +490,11 @@
                         </div>
                     </div>
 
-                    <!-- 电脑端切换按钮 -->
                     <button class="nav-up" onclick="goPrev()">↑</button>
                     <button class="nav-down" onclick="goNext()">↓</button>
                 `;
 
-                // 点击画面：播放 / 暂停
+                // 点击视频区域：播放 / 暂停
                 const mask = div.querySelector(".play-mask");
                 mask.addEventListener("click", () => {
                     const vid = div.querySelector("video");
@@ -562,16 +510,11 @@
                 feedWrap.appendChild(div);
             });
 
-            // 执行多语言翻译
             if (typeof renderLang === "function") {
                 renderLang();
             }
         }
 
-        /**
-         * 同步播放状态
-         * 当前视频播放，其他视频暂停
-         */
         function syncPlay() {
             const items = document.querySelectorAll(".feed-item");
 
@@ -580,18 +523,14 @@
                 if (!vid) return;
 
                 if (idx === currentIndex) {
-                    // 当前视频加载地址
                     vid.src = vid.dataset.src;
                     vid.load();
-
-                    // 播放
                     vid.play().then(() => {
                         el.classList.add("playing");
                     }).catch(() => {
                         el.classList.remove("playing");
                     });
 
-                    // 监听播放暂停
                     vid.addEventListener("pause", () => {
                         el.classList.remove("playing");
                     });
@@ -600,7 +539,6 @@
                         el.classList.add("playing");
                     });
                 } else {
-                    // 非当前视频暂停
                     vid.pause();
                     vid.removeAttribute("src");
                     vid.load();
@@ -609,7 +547,6 @@
             });
         }
 
-        // 下一个视频
         function goNext() {
             if (currentIndex < videoList.length - 1) {
                 currentIndex++;
@@ -617,7 +554,6 @@
             }
         }
 
-        // 上一个视频
         function goPrev() {
             if (currentIndex > 0) {
                 currentIndex--;
@@ -625,7 +561,6 @@
             }
         }
 
-        // 滚动到当前视频
         function scrollToCurrent() {
             const target = document.querySelector(`.feed-item[data-index="${currentIndex}"]`);
             if (target) {
@@ -633,7 +568,6 @@
             }
         }
 
-        // 监听滚动，自动更新当前视频
         feedWrap.addEventListener("scroll", () => {
             const items = document.querySelectorAll(".feed-item");
 
@@ -649,13 +583,11 @@
             });
         });
 
-        // 键盘上下键切换
         window.addEventListener("keydown", (e) => {
             if (e.key === "ArrowUp") goPrev();
             if (e.key === "ArrowDown") goNext();
         });
 
-        // 页面加载完成后获取视频
         document.addEventListener("DOMContentLoaded", loadVideos);
     </script>
 </body>
