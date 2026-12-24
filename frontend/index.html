@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <!-- 手机适配 -->
+    <!-- 手机端适配：禁止缩放，铺满屏幕 -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Game Shorts</title>
     <style>
@@ -14,7 +14,6 @@
         }
 
         html, body {
-            width: 100%;
             height: 100%;
             background: #000;
             color: #fff;
@@ -22,35 +21,27 @@
             overflow: hidden;
         }
 
-        /* 主容器 */
-        .app {
-            position: relative;
+        /* 视频流容器：垂直滚动 + 吸附 */
+        .feed-wrap {
             width: 100vw;
             height: 100dvh;
-            background: #000;
-            overflow: hidden;
-        }
-
-        /* 中间内容区域 */
-        .feed-wrap {
-            position: absolute;
-            inset: 0;
             overflow-y: scroll;
             scroll-snap-type: y mandatory;
             -webkit-overflow-scrolling: touch;
         }
 
-        /* 单个视频 */
+        /* 单个视频页面 */
         .feed-item {
-            position: relative;
             width: 100vw;
             height: 100dvh;
-            background: #000;
             scroll-snap-align: start;
             scroll-snap-stop: always;
+            position: relative;
+            background: #000;
             overflow: hidden;
         }
 
+        /* 视频铺满整个屏幕 */
         video {
             position: absolute;
             inset: 0;
@@ -60,7 +51,7 @@
             z-index: 1;
         }
 
-        /* 点击遮罩 */
+        /* 点击遮罩：用来控制播放暂停 */
         .play-mask {
             position: absolute;
             inset: 0;
@@ -71,6 +62,7 @@
             background: rgba(0, 0, 0, 0.15);
         }
 
+        /* 中间播放图标 */
         .play-icon {
             width: 72px;
             height: 72px;
@@ -87,61 +79,54 @@
             fill: #fff;
         }
 
+        /* 正在播放时隐藏中间图标 */
         .feed-item.playing .play-mask {
             display: none;
         }
 
-        /* 中间提示 */
-        .center-tip {
+        /* 加载、空数据、错误提示 */
+        .loading-tip,
+        .empty-tip,
+        .error-tip {
             position: absolute;
             inset: 0;
-            z-index: 5;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
             gap: 12px;
-            padding: 40px;
             text-align: center;
+            padding: 40px;
             color: #bbb;
+            z-index: 10;
         }
 
-        .center-tip .big {
+        .loading-tip .big,
+        .empty-tip .big,
+        .error-tip .big {
             font-size: 18px;
             color: #fff;
         }
 
-        .center-tip .small {
+        .loading-tip .small,
+        .empty-tip .small,
+        .error-tip .small {
             font-size: 14px;
             line-height: 1.6;
         }
 
-        .retry-btn {
-            margin-top: 8px;
-            padding: 9px 18px;
-            border: none;
-            border-radius: 999px;
-            background: #7b42f5;
-            color: #fff;
-            font-size: 14px;
-        }
-
-        /* 顶部导航 */
+        /* 顶部导航：关注 / 发现 / 附近 */
         .top-bar {
             position: absolute;
             top: 36px;
             left: 0;
             right: 0;
-            z-index: 10;
             display: flex;
             justify-content: center;
             gap: 28px;
             font-size: 18px;
+            z-index: 10;
             text-shadow: 0 1px 3px rgba(0,0,0,0.8);
-        }
-
-        .top-bar span {
-            cursor: pointer;
         }
 
         .top-bar span.active {
@@ -154,11 +139,11 @@
             position: absolute;
             right: 14px;
             bottom: 160px;
-            z-index: 10;
             display: flex;
             flex-direction: column;
-            align-items: center;
             gap: 20px;
+            align-items: center;
+            z-index: 10;
             text-shadow: 0 1px 3px rgba(0,0,0,0.8);
         }
 
@@ -168,7 +153,6 @@
             align-items: center;
             gap: 4px;
             font-size: 12px;
-            cursor: pointer;
         }
 
         .action-btn .icon {
@@ -183,7 +167,7 @@
             height: 26px;
         }
 
-        /* 视频信息 */
+        /* 左下角视频信息 */
         .bottom-info {
             position: absolute;
             left: 16px;
@@ -208,25 +192,26 @@
             display: grid;
             place-items: center;
             font-size: 14px;
+            color: #fff;
             overflow: hidden;
         }
 
         .author-name {
-            font-size: 15px;
             font-weight: 500;
+            font-size: 15px;
         }
 
         .video-caption {
-            margin-bottom: 6px;
             font-size: 15px;
             line-height: 1.5;
+            margin-bottom: 6px;
         }
 
         .video-desc {
-            margin-bottom: 6px;
-            color: #ddd;
             font-size: 14px;
+            color: #ddd;
             line-height: 1.5;
+            margin-bottom: 6px;
         }
 
         .tags {
@@ -234,19 +219,19 @@
             font-size: 14px;
         }
 
-        /* 底部导航 */
+        /* 底部导航栏 */
         .bottom-nav {
             position: absolute;
             left: 0;
             right: 0;
             bottom: 0;
-            z-index: 20;
             height: 78px;
             background: rgba(0, 0, 0, 0.75);
-            border-top: 1px solid rgba(255,255,255,0.08);
             display: grid;
             grid-template-columns: repeat(5, 1fr);
             align-items: center;
+            z-index: 20;
+            border-top: 1px solid rgba(255,255,255,0.08);
         }
 
         .nav-item {
@@ -287,7 +272,7 @@
             height: 26px;
         }
 
-        /* 电脑端上下按钮 */
+        /* 电脑端上下切换按钮 */
         .nav-up,
         .nav-down {
             display: none;
@@ -295,8 +280,8 @@
             left: 16px;
             width: 40px;
             height: 40px;
-            border: none;
             border-radius: 50%;
+            border: none;
             background: rgba(255, 255, 255, 0.25);
             color: #fff;
             font-size: 16px;
@@ -311,6 +296,7 @@
             top: 55%;
         }
 
+        /* 宽屏才显示上下按钮 */
         @media (min-width: 720px) {
             .nav-up,
             .nav-down {
@@ -320,251 +306,106 @@
     </style>
 </head>
 <body>
-    <div class="app">
-        <!-- 中间视频区域 -->
-        <div class="feed-wrap" id="feedWrap">
-            <!-- 初始提示，不会影响导航 -->
-            <div class="center-tip" id="centerTip">
-                <div class="big">Loading...</div>
-                <div class="small">正在加载视频</div>
-            </div>
+    <!-- 视频列表容器 -->
+    <div class="feed-wrap" id="feedWrap">
+        <div class="loading-tip">
+            <div class="big">Loading...</div>
+            <div class="small">正在加载视频</div>
         </div>
-
-        <!-- 顶部导航：直接写在 HTML -->
-        <div class="top-bar">
-            <span data-i18n="txt_follow">Follow</span>
-            <span class="active" data-i18n="txt_discover">Discover</span>
-            <span data-i18n="txt_nearby">Nearby</span>
-        </div>
-
-        <!-- 右侧操作栏：直接写在 HTML -->
-        <div class="side-actions">
-            <div class="action-btn">
-                <div class="icon">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
-                        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
-                    </svg>
-                </div>
-                <span data-i18n="txt_like">Like</span>
-            </div>
-
-            <div class="action-btn">
-                <div class="icon">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
-                    </svg>
-                </div>
-                <span data-i18n="txt_comment">Comment</span>
-            </div>
-
-            <div class="action-btn">
-                <div class="icon">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
-                    </svg>
-                </div>
-                <span data-i18n="txt_save">Save</span>
-            </div>
-
-            <div class="action-btn">
-                <div class="icon">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
-                        <polyline points="15 3 21 3 21 9"/>
-                        <line x1="10" y1="14" x2="21" y2="3"/>
-                    </svg>
-                </div>
-                <span data-i18n="txt_share">Share</span>
-            </div>
-        </div>
-
-        <!-- 底部导航：直接写在 HTML -->
-        <div class="bottom-nav">
-            <div class="nav-item active" onclick="location.href='index.html'">
-                <div class="nav-icon">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
-                        <polyline points="9 22 9 12 15 12 15 22"/>
-                    </svg>
-                </div>
-                <span data-i18n="txt_home">Home</span>
-            </div>
-
-            <div class="nav-item" onclick="location.href='explore.html'">
-                <div class="nav-icon">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="12" cy="12" r="10"/>
-                        <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>
-                    </svg>
-                </div>
-                <span data-i18n="txt_explore">Explore</span>
-            </div>
-
-            <div class="play-center" onclick="location.href='post.html'">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <line x1="12" y1="5" x2="12" y2="19"/>
-                    <line x1="5" y1="12" x2="19" y2="12"/>
-                </svg>
-            </div>
-
-            <div class="nav-item" onclick="location.href='messages.html'">
-                <div class="nav-icon">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
-                        <polyline points="22,6 12,13 2,6"/>
-                    </svg>
-                </div>
-                <span data-i18n="txt_msg">Messages</span>
-            </div>
-
-            <div class="nav-item" onclick="location.href='profile.html'">
-                <div class="nav-icon">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
-                        <circle cx="12" cy="7" r="4"/>
-                    </svg>
-                </div>
-                <span data-i18n="txt_profile">Profile</span>
-            </div>
-        </div>
-
-        <!-- 电脑端切换按钮 -->
-        <button class="nav-up" onclick="goPrev()">↑</button>
-        <button class="nav-down" onclick="goNext()">↓</button>
     </div>
 
     <!-- 多语言脚本 -->
     <script src="lang.js"></script>
     <script>
-        // 是否使用本地测试数据
-        // true：不请求接口，直接显示测试内容
-        // false：请求 /api/videos
-        const USE_LOCAL_TEST = true;
-
-        // 本地测试视频
-        const TEST_VIDEOS = [
-            {
-                title: "Game Clip 1",
-                description: "测试视频",
-                video_url: "test-videos/VID_20261024_125428.mp4",
-                category: "game"
-            }
-        ];
-
         // 当前视频下标
         let currentIndex = 0;
 
-        // 视频列表
+        // 从接口获取的视频列表
         let videoList = [];
 
-        // 获取中间提示区域
-        const centerTip = document.getElementById("centerTip");
-
         /**
-         * 显示中间提示
-         */
-        function showCenterTip(bigText, smallText, showRetry) {
-            centerTip.innerHTML = `
-                <div class="big">${bigText}</div>
-                <div class="small">${smallText}</div>
-                ${showRetry ? `<button class="retry-btn" onclick="loadVideos()">Retry</button>` : ""}
-            `;
-            centerTip.style.display = "flex";
-        }
-
-        /**
-         * 隐藏中间提示
-         */
-        function hideCenterTip() {
-            centerTip.style.display = "none";
-        }
-
-        /**
-         * 转义 HTML
+         * 转义 HTML，防止标题里的特殊字符破坏页面
          */
         function escapeHtml(str) {
             return String(str || "")
-                .replace(/&/g, "&amp;")
-                .replace(/</g, "&lt;")
-                .replace(/>/g, "&gt;")
-                .replace(/"/g, "&quot;")
-                .replace(/'/g, "&#39;");
+                .replace(/&/g, "&")
+                .replace(/</g, "<")
+                .replace(/>/g, ">")
+                .replace(/"/g, """)
+                .replace(/'/g, "'");
         }
 
         /**
-         * 加载视频
+         * 从后端接口加载视频
+         * 接口：/api/videos
          */
         async function loadVideos() {
-            // 本地测试模式
-            if (USE_LOCAL_TEST) {
-                videoList = TEST_VIDEOS;
-
-                if (videoList.length === 0) {
-                    showCenterTip("No videos yet", "还没有发布作品", false);
-                    return;
-                }
-
-                renderFeed();
-                syncPlay();
-                return;
-            }
-
-            // 显示加载提示
-            showCenterTip("Loading...", "正在加载视频", false);
-
             try {
                 const res = await fetch("/api/videos");
                 const data = await res.json();
 
+                // 接口返回失败
                 if (!data.ok) {
-                    showCenterTip(
-                        "Failed to load",
-                        escapeHtml(data.message || "接口返回异常"),
-                        true
-                    );
+                    feedWrap.innerHTML = `
+                        <div class="error-tip">
+                            <div class="big">Failed to load</div>
+                            <div class="small">${escapeHtml(data.message || "接口返回异常")}</div>
+                        </div>
+                    `;
                     return;
                 }
 
+                // 保存视频数据
                 videoList = data.videos || [];
 
+                // 没有视频
                 if (videoList.length === 0) {
-                    showCenterTip("No videos yet", "还没有发布作品", false);
+                    feedWrap.innerHTML = `
+                        <div class="empty-tip">
+                            <div class="big">No videos yet</div>
+                            <div class="small">还没有发布作品</div>
+                        </div>
+                    `;
                     return;
                 }
 
+                // 渲染页面
                 renderFeed();
+
+                // 播放当前视频
                 syncPlay();
 
             } catch (err) {
-                // 这里只修改中间提示
-                // 顶部、右侧、底部导航仍然保留
-                showCenterTip(
-                    "Network error",
-                    escapeHtml(err.message),
-                    true
-                );
+                // 网络错误
+                feedWrap.innerHTML = `
+                    <div class="error-tip">
+                        <div class="big">Network error</div>
+                        <div class="small">${escapeHtml(err.message)}</div>
+                    </div>
+                `;
                 console.error(err);
             }
         }
 
         /**
-         * 渲染视频
+         * 根据 videoList 渲染所有视频卡片
          */
         function renderFeed() {
-            // 删除旧视频
-            document.querySelectorAll(".feed-item").forEach(el => el.remove());
+            feedWrap.innerHTML = "";
 
             videoList.forEach((item, idx) => {
                 const div = document.createElement("div");
                 div.className = "feed-item";
                 div.dataset.index = idx;
 
+                // 处理字段
                 const title = escapeHtml(item.title || "");
                 const description = escapeHtml(item.description || "");
                 const videoUrl = escapeHtml(item.video_url || "");
                 const category = escapeHtml(item.category || "game");
 
                 div.innerHTML = `
+                    <!-- 视频 -->
                     <video
                         loop
                         playsinline
@@ -573,6 +414,7 @@
                         data-src="${videoUrl}"
                     ></video>
 
+                    <!-- 播放遮罩 -->
                     <div class="play-mask">
                         <div class="play-icon">
                             <svg viewBox="0 0 24 24">
@@ -581,6 +423,59 @@
                         </div>
                     </div>
 
+                    <!-- 顶部导航 -->
+                    <div class="top-bar">
+                        <span data-i18n="txt_follow">Follow</span>
+                        <span class="active" data-i18n="txt_discover">Discover</span>
+                        <span data-i18n="txt_nearby">Nearby</span>
+                    </div>
+
+                    <!-- 右侧操作按钮 -->
+                    <div class="side-actions">
+                        <!-- 点赞 -->
+                        <div class="action-btn">
+                            <div class="icon">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+                                </svg>
+                            </div>
+                            <span data-i18n="txt_like">Like</span>
+                        </div>
+
+                        <!-- 评论 -->
+                        <div class="action-btn">
+                            <div class="icon">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                                </svg>
+                            </div>
+                            <span data-i18n="txt_comment">Comment</span>
+                        </div>
+
+                        <!-- 收藏 -->
+                        <div class="action-btn">
+                            <div class="icon">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                                </svg>
+                            </div>
+                            <span data-i18n="txt_save">Save</span>
+                        </div>
+
+                        <!-- 分享 -->
+                        <div class="action-btn">
+                            <div class="icon">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+                                    <polyline points="15 3 21 3 21 9"/>
+                                    <line x1="10" y1="14" x2="21" y2="3"/>
+                                </svg>
+                            </div>
+                            <span data-i18n="txt_share">Share</span>
+                        </div>
+                    </div>
+
+                    <!-- 视频信息 -->
                     <div class="bottom-info">
                         <div class="author-row">
                             <div class="avatar">G</div>
@@ -590,9 +485,68 @@
                         ${description ? `<div class="video-desc">${description}</div>` : ""}
                         <div class="tags">#${category} #Shorts #Clip</div>
                     </div>
+
+                    <!-- 底部导航 -->
+                    <div class="bottom-nav">
+                        <!-- 首页 -->
+                        <div class="nav-item active" onclick="location.href='index.html'">
+                            <div class="nav-icon">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                                    <polyline points="9 22 9 12 15 12 15 22"/>
+                                </svg>
+                            </div>
+                            <span data-i18n="txt_home">Home</span>
+                        </div>
+
+                        <!-- 探索 -->
+                        <div class="nav-item" onclick="location.href='explore.html'">
+                            <div class="nav-icon">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="12" cy="12" r="10"/>
+                                    <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>
+                                </svg>
+                            </div>
+                            <span data-i18n="txt_explore">Explore</span>
+                        </div>
+
+                        <!-- 发布 -->
+                        <div class="play-center" onclick="location.href='post.html'">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="12" y1="5" x2="12" y2="19"/>
+                                <line x1="5" y1="12" x2="19" y2="12"/>
+                            </svg>
+                        </div>
+
+                        <!-- 消息 -->
+                        <div class="nav-item" onclick="location.href='messages.html'">
+                            <div class="nav-icon">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+                                    <polyline points="22,6 12,13 2,6"/>
+                                </svg>
+                            </div>
+                            <span data-i18n="txt_msg">Messages</span>
+                        </div>
+
+                        <!-- 个人主页 -->
+                        <div class="nav-item" onclick="location.href='profile.html'">
+                            <div class="nav-icon">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                                    <circle cx="12" cy="7" r="4"/>
+                                </svg>
+                            </div>
+                            <span data-i18n="txt_profile">Profile</span>
+                        </div>
+                    </div>
+
+                    <!-- 电脑端切换按钮 -->
+                    <button class="nav-up" onclick="goPrev()">↑</button>
+                    <button class="nav-down" onclick="goNext()">↓</button>
                 `;
 
-                // 点击播放暂停
+                // 点击画面：播放 / 暂停
                 const mask = div.querySelector(".play-mask");
                 mask.addEventListener("click", () => {
                     const vid = div.querySelector("video");
@@ -608,16 +562,15 @@
                 feedWrap.appendChild(div);
             });
 
-            hideCenterTip();
-
-            // 执行翻译
+            // 执行多语言翻译
             if (typeof renderLang === "function") {
                 renderLang();
             }
         }
 
         /**
-         * 同步播放
+         * 同步播放状态
+         * 当前视频播放，其他视频暂停
          */
         function syncPlay() {
             const items = document.querySelectorAll(".feed-item");
@@ -627,23 +580,27 @@
                 if (!vid) return;
 
                 if (idx === currentIndex) {
+                    // 当前视频加载地址
                     vid.src = vid.dataset.src;
                     vid.load();
 
+                    // 播放
                     vid.play().then(() => {
                         el.classList.add("playing");
                     }).catch(() => {
                         el.classList.remove("playing");
                     });
 
-                    vid.addEventListener("play", () => {
-                        el.classList.add("playing");
-                    });
-
+                    // 监听播放暂停
                     vid.addEventListener("pause", () => {
                         el.classList.remove("playing");
                     });
+
+                    vid.addEventListener("play", () => {
+                        el.classList.add("playing");
+                    });
                 } else {
+                    // 非当前视频暂停
                     vid.pause();
                     vid.removeAttribute("src");
                     vid.load();
@@ -652,6 +609,7 @@
             });
         }
 
+        // 下一个视频
         function goNext() {
             if (currentIndex < videoList.length - 1) {
                 currentIndex++;
@@ -659,6 +617,7 @@
             }
         }
 
+        // 上一个视频
         function goPrev() {
             if (currentIndex > 0) {
                 currentIndex--;
@@ -666,6 +625,7 @@
             }
         }
 
+        // 滚动到当前视频
         function scrollToCurrent() {
             const target = document.querySelector(`.feed-item[data-index="${currentIndex}"]`);
             if (target) {
@@ -673,7 +633,7 @@
             }
         }
 
-        // 滚动监听
+        // 监听滚动，自动更新当前视频
         feedWrap.addEventListener("scroll", () => {
             const items = document.querySelectorAll(".feed-item");
 
@@ -689,22 +649,14 @@
             });
         });
 
-        // 键盘控制
+        // 键盘上下键切换
         window.addEventListener("keydown", (e) => {
             if (e.key === "ArrowUp") goPrev();
             if (e.key === "ArrowDown") goNext();
         });
 
-        // 页面加载完成
-        document.addEventListener("DOMContentLoaded", () => {
-            // 翻译
-            if (typeof renderLang === "function") {
-                renderLang();
-            }
-
-            // 加载视频
-            loadVideos();
-        });
+        // 页面加载完成后获取视频
+        document.addEventListener("DOMContentLoaded", loadVideos);
     </script>
 </body>
 </html>
