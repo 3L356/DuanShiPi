@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Game Shorts</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>LoopPlay</title>
     <style>
         * {
             margin: 0;
@@ -14,36 +14,67 @@
         html, body {
             width: 100%;
             height: 100%;
+            overflow: hidden;
             background: #000;
             color: #fff;
             font-family: system-ui, sans-serif;
-            overflow: hidden;
         }
 
         body {
-            position: relative;
+            position: fixed;
+            inset: 0;
         }
 
-        /* 视频区域 */
+        /* 顶部固定区域 */
+        .top-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: calc(64px + env(safe-area-inset-top));
+            padding-top: env(safe-area-inset-top);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 30px;
+            font-size: 18px;
+            background: #000;
+            z-index: 100;
+        }
+
+        .top-bar span {
+            cursor: pointer;
+            opacity: 0.75;
+        }
+
+        .top-bar span.active {
+            opacity: 1;
+            font-weight: bold;
+            text-decoration: underline;
+        }
+
+        /* 中间视频滚动区 */
         .feed-wrap {
-            position: absolute;
-            inset: 0;
-            width: 100vw;
-            height: 100dvh;
+            position: fixed;
+            top: calc(64px + env(safe-area-inset-top));
+            bottom: calc(78px + env(safe-area-inset-bottom));
+            left: 0;
+            right: 0;
             overflow-y: scroll;
             scroll-snap-type: y mandatory;
             -webkit-overflow-scrolling: touch;
+            background: #000;
             z-index: 1;
         }
 
         .feed-item {
-            width: 100vw;
-            height: 100dvh;
+            width: 100%;
+            height: 100%;
             scroll-snap-align: start;
             scroll-snap-stop: always;
             position: relative;
-            background: #000;
             overflow: hidden;
+            background: #000;
         }
 
         video {
@@ -52,6 +83,7 @@
             width: 100%;
             height: 100%;
             object-fit: cover;
+            object-position: center center;
             z-index: 1;
         }
 
@@ -64,9 +96,9 @@
             align-items: center;
             justify-content: center;
             text-align: center;
-            padding: 40px;
+            padding: 30px;
             color: #bbb;
-            z-index: 5;
+            z-index: 10;
         }
 
         .center-tip .big {
@@ -80,30 +112,29 @@
             line-height: 1.6;
         }
 
-        /* 播放按钮 */
+        /* 播放遮罩 */
         .play-mask {
             position: absolute;
             inset: 0;
-            z-index: 3;
+            z-index: 5;
             display: flex;
             align-items: center;
             justify-content: center;
-            background: rgba(0, 0, 0, 0.15);
+            background: rgba(0, 0, 0, 0.12);
         }
 
         .play-icon {
-            width: 72px;
-            height: 72px;
+            width: 70px;
+            height: 70px;
             border-radius: 50%;
             background: rgba(0, 0, 0, 0.45);
             display: grid;
             place-items: center;
-            pointer-events: none;
         }
 
         .play-icon svg {
-            width: 34px;
-            height: 34px;
+            width: 32px;
+            height: 32px;
             fill: #fff;
         }
 
@@ -111,39 +142,16 @@
             display: none;
         }
 
-        /* 顶部标签 */
-        .top-bar {
-            position: absolute;
-            top: 36px;
-            left: 0;
-            right: 0;
-            display: flex;
-            justify-content: center;
-            gap: 28px;
-            font-size: 18px;
-            z-index: 20;
-            text-shadow: 0 1px 3px rgba(0,0,0,0.8);
-        }
-
-        .top-bar span {
-            cursor: pointer;
-        }
-
-        .top-bar span.active {
-            font-weight: bold;
-            text-decoration: underline;
-        }
-
-        /* 右侧操作栏 */
+        /* 右侧按钮 */
         .side-actions {
-            position: absolute;
+            position: fixed;
             right: 14px;
-            bottom: 160px;
+            bottom: calc(90px + env(safe-area-inset-bottom));
             display: flex;
             flex-direction: column;
-            gap: 20px;
+            gap: 18px;
             align-items: center;
-            z-index: 20;
+            z-index: 50;
             text-shadow: 0 1px 3px rgba(0,0,0,0.8);
         }
 
@@ -171,8 +179,8 @@
         .bottom-info {
             position: absolute;
             left: 16px;
-            right: 80px;
-            bottom: 90px;
+            right: 76px;
+            bottom: 16px;
             z-index: 10;
             text-shadow: 0 1px 3px rgba(0,0,0,0.8);
         }
@@ -181,7 +189,7 @@
             display: flex;
             align-items: center;
             gap: 10px;
-            margin-bottom: 12px;
+            margin-bottom: 10px;
         }
 
         .avatar {
@@ -192,46 +200,39 @@
             display: grid;
             place-items: center;
             font-size: 14px;
-            color: #fff;
-            overflow: hidden;
         }
 
         .author-name {
-            font-weight: 500;
             font-size: 15px;
+            font-weight: 500;
         }
 
         .video-caption {
             font-size: 15px;
             line-height: 1.5;
-            margin-bottom: 6px;
+            margin-bottom: 5px;
         }
 
         .video-desc {
             font-size: 14px;
             color: #ddd;
             line-height: 1.5;
-            margin-bottom: 6px;
-        }
-
-        .tags {
-            color: #ddd;
-            font-size: 14px;
         }
 
         /* 底部导航 */
         .bottom-nav {
-            position: absolute;
+            position: fixed;
             left: 0;
             right: 0;
             bottom: 0;
-            height: 78px;
-            background: rgba(0, 0, 0, 0.75);
+            height: calc(78px + env(safe-area-inset-bottom));
+            padding-bottom: env(safe-area-inset-bottom);
+            background: #000;
             display: grid;
             grid-template-columns: repeat(5, 1fr);
             align-items: center;
-            z-index: 30;
-            border-top: 1px solid rgba(255,255,255,0.08);
+            z-index: 100;
+            border-top: 1px solid rgba(255,255,255,0.1);
         }
 
         .nav-item {
@@ -274,16 +275,16 @@
         .nav-up,
         .nav-down {
             display: none;
-            position: absolute;
+            position: fixed;
             left: 16px;
             width: 40px;
             height: 40px;
-            border-radius: 50%;
             border: none;
-            background: rgba(255, 255, 255, 0.25);
+            border-radius: 50%;
+            background: rgba(255,255,255,0.25);
             color: #fff;
             font-size: 16px;
-            z-index: 30;
+            z-index: 50;
         }
 
         .nav-up {
@@ -303,7 +304,14 @@
     </style>
 </head>
 <body>
-    <!-- 视频区域 -->
+    <!-- 顶部固定 -->
+    <div class="top-bar">
+        <span data-i18n="txt_follow">关注</span>
+        <span class="active" data-i18n="txt_discover">发现</span>
+        <span data-i18n="txt_nearby">附近</span>
+    </div>
+
+    <!-- 中间视频区域 -->
     <div class="feed-wrap" id="feedWrap">
         <div class="center-tip" id="centerTip">
             <div class="big">Loading...</div>
@@ -311,14 +319,7 @@
         </div>
     </div>
 
-    <!-- 顶部标签：独立 -->
-    <div class="top-bar">
-        <span data-i18n="txt_follow">关注</span>
-        <span class="active" data-i18n="txt_discover">发现</span>
-        <span data-i18n="txt_nearby">附近</span>
-    </div>
-
-    <!-- 右侧栏：独立 -->
+    <!-- 右侧 -->
     <div class="side-actions">
         <div class="action-btn">
             <div class="icon">
@@ -359,7 +360,7 @@
         </div>
     </div>
 
-    <!-- 底部导航：独立 -->
+    <!-- 底部固定 -->
     <div class="bottom-nav">
         <div class="nav-item active" onclick="location.href='index.html'">
             <div class="nav-icon">
@@ -441,29 +442,28 @@
         async function loadVideos() {
             try {
                 const res = await fetch("/api/videos");
+                const text = await res.text();
 
                 console.log("状态码：", res.status);
                 console.log("Content-Type：", res.headers.get("content-type"));
-
-                const text = await res.text();
-                console.log("返回内容：", text.slice(0, 300));
+                console.log("内容：", text.slice(0, 300));
 
                 let data;
                 try {
                     data = JSON.parse(text);
                 } catch (e) {
-                    throw new Error("接口返回的不是 JSON：" + text.slice(0, 100));
+                    throw new Error("接口返回不是 JSON：" + text.slice(0, 100));
                 }
 
                 if (!data.ok) {
-                    showTip("Failed to load", data.message || "接口返回异常");
+                    showTip("Failed to load", data.message || "接口异常");
                     return;
                 }
 
                 videoList = data.videos || [];
 
                 if (videoList.length === 0) {
-                    showTip("No videos yet", "还没有发布作品");
+                    showTip("No videos yet", "还没有作品");
                     return;
                 }
 
@@ -478,7 +478,6 @@
         }
 
         function renderFeed() {
-            // 只删除旧视频，保留 centerTip
             document.querySelectorAll(".feed-item").forEach(el => el.remove());
 
             videoList.forEach((item, idx) => {
@@ -496,6 +495,7 @@
                         loop
                         playsinline
                         webkit-playsinline
+                        x5-playsinline
                         preload="metadata"
                         data-src="${videoUrl}"
                     ></video>
@@ -515,7 +515,7 @@
                         </div>
                         <div class="video-caption">${title}</div>
                         ${description ? `<div class="video-desc">${description}</div>` : ""}
-                        <div class="tags">#${category} #Shorts #Clip</div>
+                        <div class="tags">#${category} #Shorts</div>
                     </div>
 
                     <button class="nav-up" onclick="goPrev()">↑</button>
@@ -525,14 +525,11 @@
                 const mask = div.querySelector(".play-mask");
                 mask.addEventListener("click", (e) => {
                     e.stopPropagation();
-
                     const vid = div.querySelector("video");
                     if (!vid) return;
 
                     if (vid.paused) {
-                        vid.play().catch((err) => {
-                            console.log("播放失败", err);
-                        });
+                        vid.play().catch(err => console.log("播放失败", err));
                     } else {
                         vid.pause();
                     }
@@ -557,18 +554,13 @@
 
                     vid.play().then(() => {
                         el.classList.add("playing");
-                    }).catch((err) => {
+                    }).catch(err => {
                         console.log("自动播放失败", err);
                         el.classList.remove("playing");
                     });
 
-                    vid.onplay = () => {
-                        el.classList.add("playing");
-                    };
-
-                    vid.onpause = () => {
-                        el.classList.remove("playing");
-                    };
+                    vid.onplay = () => el.classList.add("playing");
+                    vid.onpause = () => el.classList.remove("playing");
                 } else {
                     vid.pause();
                     vid.removeAttribute("src");
@@ -605,7 +597,7 @@
             items.forEach((el, idx) => {
                 const r = el.getBoundingClientRect();
 
-                if (Math.abs(r.top) < 50) {
+                if (Math.abs(r.top) < 20) {
                     if (currentIndex !== idx) {
                         currentIndex = idx;
                         syncPlay();
