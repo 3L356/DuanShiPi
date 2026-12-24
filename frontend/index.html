@@ -12,6 +12,7 @@
         }
 
         html, body {
+            width: 100%;
             height: 100%;
             background: #000;
             color: #fff;
@@ -19,13 +20,20 @@
             overflow: hidden;
         }
 
-        .feed-wrap {
+        body {
             position: relative;
+        }
+
+        /* 视频区域 */
+        .feed-wrap {
+            position: absolute;
+            inset: 0;
             width: 100vw;
             height: 100dvh;
             overflow-y: scroll;
             scroll-snap-type: y mandatory;
             -webkit-overflow-scrolling: touch;
+            z-index: 1;
         }
 
         .feed-item {
@@ -47,9 +55,8 @@
             z-index: 1;
         }
 
-        .loading-tip,
-        .empty-tip,
-        .error-tip {
+        /* 中间提示 */
+        .center-tip {
             position: absolute;
             inset: 0;
             display: flex;
@@ -59,25 +66,21 @@
             text-align: center;
             padding: 40px;
             color: #bbb;
-            z-index: 10;
+            z-index: 5;
         }
 
-        .loading-tip .big,
-        .empty-tip .big,
-        .error-tip .big {
+        .center-tip .big {
             font-size: 18px;
             color: #fff;
             margin-bottom: 10px;
         }
 
-        .loading-tip .small,
-        .empty-tip .small,
-        .error-tip .small {
+        .center-tip .small {
             font-size: 14px;
             line-height: 1.6;
         }
 
-        /* 中间播放按钮 */
+        /* 播放按钮 */
         .play-mask {
             position: absolute;
             inset: 0;
@@ -108,6 +111,7 @@
             display: none;
         }
 
+        /* 顶部标签 */
         .top-bar {
             position: absolute;
             top: 36px;
@@ -117,8 +121,12 @@
             justify-content: center;
             gap: 28px;
             font-size: 18px;
-            z-index: 10;
+            z-index: 20;
             text-shadow: 0 1px 3px rgba(0,0,0,0.8);
+        }
+
+        .top-bar span {
+            cursor: pointer;
         }
 
         .top-bar span.active {
@@ -126,6 +134,7 @@
             text-decoration: underline;
         }
 
+        /* 右侧操作栏 */
         .side-actions {
             position: absolute;
             right: 14px;
@@ -134,7 +143,7 @@
             flex-direction: column;
             gap: 20px;
             align-items: center;
-            z-index: 10;
+            z-index: 20;
             text-shadow: 0 1px 3px rgba(0,0,0,0.8);
         }
 
@@ -158,6 +167,7 @@
             height: 26px;
         }
 
+        /* 视频信息 */
         .bottom-info {
             position: absolute;
             left: 16px;
@@ -220,7 +230,7 @@
             display: grid;
             grid-template-columns: repeat(5, 1fr);
             align-items: center;
-            z-index: 20;
+            z-index: 30;
             border-top: 1px solid rgba(255,255,255,0.08);
         }
 
@@ -293,11 +303,117 @@
     </style>
 </head>
 <body>
-    <div class="feed-wrap" id="feedWrap"></div>
+    <!-- 视频区域 -->
+    <div class="feed-wrap" id="feedWrap">
+        <div class="center-tip" id="centerTip">
+            <div class="big">Loading...</div>
+            <div class="small">正在加载视频</div>
+        </div>
+    </div>
+
+    <!-- 顶部标签：独立 -->
+    <div class="top-bar">
+        <span data-i18n="txt_follow">关注</span>
+        <span class="active" data-i18n="txt_discover">发现</span>
+        <span data-i18n="txt_nearby">附近</span>
+    </div>
+
+    <!-- 右侧栏：独立 -->
+    <div class="side-actions">
+        <div class="action-btn">
+            <div class="icon">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+                </svg>
+            </div>
+            <span data-i18n="txt_like">点赞</span>
+        </div>
+
+        <div class="action-btn">
+            <div class="icon">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                </svg>
+            </div>
+            <span data-i18n="txt_comment">评论</span>
+        </div>
+
+        <div class="action-btn">
+            <div class="icon">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                </svg>
+            </div>
+            <span data-i18n="txt_save">收藏</span>
+        </div>
+
+        <div class="action-btn">
+            <div class="icon">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+                    <polyline points="15 3 21 3 21 9"/>
+                    <line x1="10" y1="14" x2="21" y2="3"/>
+                </svg>
+            </div>
+            <span data-i18n="txt_share">分享</span>
+        </div>
+    </div>
+
+    <!-- 底部导航：独立 -->
+    <div class="bottom-nav">
+        <div class="nav-item active" onclick="location.href='index.html'">
+            <div class="nav-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                    <polyline points="9 22 9 12 15 12 15 22"/>
+                </svg>
+            </div>
+            <span data-i18n="txt_home">首页</span>
+        </div>
+
+        <div class="nav-item" onclick="location.href='explore.html'">
+            <div class="nav-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"/>
+                    <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>
+                </svg>
+            </div>
+            <span data-i18n="txt_explore">探索</span>
+        </div>
+
+        <div class="play-center" onclick="location.href='post.html'">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="12" y1="5" x2="12" y2="19"/>
+                <line x1="5" y1="12" x2="19" y2="12"/>
+            </svg>
+        </div>
+
+        <div class="nav-item" onclick="location.href='messages.html'">
+            <div class="nav-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+                    <polyline points="22,6 12,13 2,6"/>
+                </svg>
+            </div>
+            <span data-i18n="txt_msg">消息</span>
+        </div>
+
+        <div class="nav-item" onclick="location.href='profile.html'">
+            <div class="nav-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                    <circle cx="12" cy="7" r="4"/>
+                </svg>
+            </div>
+            <span data-i18n="txt_profile">个人主页</span>
+        </div>
+    </div>
 
     <script src="lang.js"></script>
     <script>
         const feedWrap = document.getElementById("feedWrap");
+        const centerTip = document.getElementById("centerTip");
+
         let currentIndex = 0;
         let videoList = [];
 
@@ -310,123 +426,16 @@
                 .replace(/'/g, "&#39;");
         }
 
-        // 固定 UI：顶部、右侧、底部
-        function renderShell() {
-            feedWrap.innerHTML = `
-                <div class="loading-tip" id="loadingTip">
-                    <div class="big">Loading...</div>
-                    <div class="small">正在加载视频</div>
-                </div>
-
-                <div class="top-bar">
-                    <span data-i18n="txt_follow">Follow</span>
-                    <span class="active" data-i18n="txt_discover">Discover</span>
-                    <span data-i18n="txt_nearby">Nearby</span>
-                </div>
-
-                <div class="side-actions">
-                    <div class="action-btn">
-                        <div class="icon">
-                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
-                                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
-                            </svg>
-                        </div>
-                        <span data-i18n="txt_like">Like</span>
-                    </div>
-
-                    <div class="action-btn">
-                        <div class="icon">
-                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
-                            </svg>
-                        </div>
-                        <span data-i18n="txt_comment">Comment</span>
-                    </div>
-
-                    <div class="action-btn">
-                        <div class="icon">
-                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
-                            </svg>
-                        </div>
-                        <span data-i18n="txt_save">Save</span>
-                    </div>
-
-                    <div class="action-btn">
-                        <div class="icon">
-                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
-                                <polyline points="15 3 21 3 21 9"/>
-                                <line x1="10" y1="14" x2="21" y2="3"/>
-                            </svg>
-                        </div>
-                        <span data-i18n="txt_share">Share</span>
-                    </div>
-                </div>
-
-                <div class="bottom-nav">
-                    <div class="nav-item active" onclick="location.href='index.html'">
-                        <div class="nav-icon">
-                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
-                                <polyline points="9 22 9 12 15 12 15 22"/>
-                            </svg>
-                        </div>
-                        <span data-i18n="txt_home">Home</span>
-                    </div>
-
-                    <div class="nav-item" onclick="location.href='explore.html'">
-                        <div class="nav-icon">
-                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <circle cx="12" cy="12" r="10"/>
-                                <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>
-                            </svg>
-                        </div>
-                        <span data-i18n="txt_explore">Explore</span>
-                    </div>
-
-                    <div class="play-center" onclick="location.href='post.html'">
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <line x1="12" y1="5" x2="12" y2="19"/>
-                            <line x1="5" y1="12" x2="19" y2="12"/>
-                        </svg>
-                    </div>
-
-                    <div class="nav-item" onclick="location.href='messages.html'">
-                        <div class="nav-icon">
-                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
-                                <polyline points="22,6 12,13 2,6"/>
-                            </svg>
-                        </div>
-                        <span data-i18n="txt_msg">Messages</span>
-                    </div>
-
-                    <div class="nav-item" onclick="location.href='profile.html'">
-                        <div class="nav-icon">
-                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
-                                <circle cx="12" cy="7" r="4"/>
-                            </svg>
-                        </div>
-                        <span data-i18n="txt_profile">Profile</span>
-                    </div>
-                </div>
-            `;
-
-            if (typeof renderLang === "function") {
-                renderLang();
-            }
-        }
-
         function showTip(title, message) {
-            const tip = document.getElementById("loadingTip");
-            if (!tip) return;
-
-            tip.innerHTML = `
+            centerTip.style.display = "flex";
+            centerTip.innerHTML = `
                 <div class="big">${escapeHtml(title)}</div>
                 <div class="small">${escapeHtml(message || "")}</div>
             `;
+        }
+
+        function hideTip() {
+            centerTip.style.display = "none";
         }
 
         async function loadVideos() {
@@ -469,7 +478,7 @@
         }
 
         function renderFeed() {
-            // 删除旧视频
+            // 只删除旧视频，保留 centerTip
             document.querySelectorAll(".feed-item").forEach(el => el.remove());
 
             videoList.forEach((item, idx) => {
@@ -531,6 +540,8 @@
 
                 feedWrap.appendChild(div);
             });
+
+            hideTip();
         }
 
         function syncPlay() {
@@ -608,8 +619,10 @@
             if (e.key === "ArrowDown") goNext();
         });
 
-        // 先画 UI，再请求视频
-        renderShell();
+        if (typeof renderLang === "function") {
+            renderLang();
+        }
+
         loadVideos();
     </script>
 </body>
