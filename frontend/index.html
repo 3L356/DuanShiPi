@@ -40,20 +40,22 @@
             font-size: 18px;
             color: #fff;
             background: transparent;
-            z-index: 100;
+            z-index: 99999 !important;
             pointer-events: none;
         }
 
         .top-bar span {
             cursor: pointer;
-            opacity: 0.75;
+            opacity: 0.85 !important;
+            color: #fff !important;
             pointer-events: auto;
-            text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+            text-shadow: 0 2px 6px rgba(0, 0, 0, 1);
+            font-weight: 600;
         }
 
         .top-bar span.active {
-            opacity: 1;
-            font-weight: bold;
+            opacity: 1 !important;
+            font-weight: 800;
             text-decoration: underline;
         }
 
@@ -233,11 +235,11 @@
             bottom: 0;
             height: calc(78px + env(safe-area-inset-bottom));
             padding-bottom: env(safe-area-inset-bottom);
-            background: #000;
+            background: #000 !important;
             display: grid;
             grid-template-columns: repeat(5, 1fr);
             align-items: center;
-            z-index: 100;
+            z-index: 99999 !important;
             border-top: 1px solid rgba(255, 255, 255, 0.1);
         }
 
@@ -423,6 +425,7 @@
 
         let currentIndex = 0;
         let videoList = [];
+        let isSyncing = false;
 
         function escapeHtml(str) {
             return String(str || "")
@@ -503,6 +506,9 @@
                         playsinline
                         webkit-playsinline
                         x5-playsinline
+                        x5-video-player-type="h5-page"
+                        x5-video-player-fullscreen="false"
+                        x5-video-orientation="portrait"
                         preload="metadata"
                         controlslist="nodownload nofullscreen noremoteplayback"
                         disablepictureinpicture
@@ -535,10 +541,7 @@
                 const mask = div.querySelector(".play-mask");
                 const video = div.querySelector("video");
 
-                mask.addEventListener("click", (e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-
+                function toggleVideo() {
                     if (!video) return;
 
                     if (video.paused) {
@@ -546,18 +549,18 @@
                     } else {
                         video.pause();
                     }
+                }
+
+                mask.addEventListener("click", (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    toggleVideo();
                 });
 
-                // 阻止视频本身的点击事件
                 video.addEventListener("click", (e) => {
                     e.preventDefault();
                     e.stopPropagation();
-
-                    if (video.paused) {
-                        video.play().catch(err => console.log("播放失败", err));
-                    } else {
-                        video.pause();
-                    }
+                    toggleVideo();
                 });
 
                 feedWrap.appendChild(div);
@@ -567,6 +570,9 @@
         }
 
         function syncPlay() {
+            if (isSyncing) return;
+            isSyncing = true;
+
             const items = document.querySelectorAll(".feed-item");
 
             items.forEach((el, idx) => {
@@ -574,9 +580,16 @@
                 if (!vid) return;
 
                 if (idx === currentIndex) {
-                    vid.src = vid.dataset.src;
+                    if (!vid.src && vid.dataset.src) {
+                        vid.src = vid.dataset.src;
+                    }
+
                     vid.muted = true;
-                    vid.load();
+                    vid.setAttribute("playsinline", "");
+                    vid.setAttribute("webkit-playsinline", "");
+                    vid.setAttribute("x5-playsinline", "");
+                    vid.setAttribute("x5-video-player-type", "h5-page");
+                    vid.setAttribute("x5-video-player-fullscreen", "false");
 
                     vid.play().then(() => {
                         el.classList.add("playing");
@@ -594,6 +607,10 @@
                     el.classList.remove("playing");
                 }
             });
+
+            setTimeout(() => {
+                isSyncing = false;
+            }, 100);
         }
 
         function goNext() {
@@ -631,6 +648,22 @@
                 }
             });
         });
+
+        // 防止任何地方跳到 mp4
+        document.addEventListener("click", function (e) {
+            const anchor = e.target.closest("a");
+            if (!anchor) return;
+
+            const href = anchor.getAttribute("href") || "";
+            if (
+                href.endsWith(".mp4") ||
+                href.endsWith(".webm") ||
+                href.endsWith(".mov")
+            ) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+        }, true);
 
         window.addEventListener("keydown", (e) => {
             if (e.key === "ArrowUp") goPrev();
