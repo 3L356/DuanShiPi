@@ -89,6 +89,7 @@
             object-fit: cover;
             object-position: center center;
             z-index: 1;
+            background: #000;
         }
 
         /* 中间提示 */
@@ -498,10 +499,14 @@
                 div.innerHTML = `
                     <video
                         loop
+                        muted
                         playsinline
                         webkit-playsinline
                         x5-playsinline
                         preload="metadata"
+                        controlslist="nodownload nofullscreen noremoteplayback"
+                        disablepictureinpicture
+                        disableremoteplayback
                         data-src="${videoUrl}"
                     ></video>
 
@@ -528,15 +533,30 @@
                 `;
 
                 const mask = div.querySelector(".play-mask");
-                mask.addEventListener("click", (e) => {
-                    e.stopPropagation();
-                    const vid = div.querySelector("video");
-                    if (!vid) return;
+                const video = div.querySelector("video");
 
-                    if (vid.paused) {
-                        vid.play().catch(err => console.log("播放失败", err));
+                mask.addEventListener("click", (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+
+                    if (!video) return;
+
+                    if (video.paused) {
+                        video.play().catch(err => console.log("播放失败", err));
                     } else {
-                        vid.pause();
+                        video.pause();
+                    }
+                });
+
+                // 阻止视频本身的点击事件
+                video.addEventListener("click", (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+
+                    if (video.paused) {
+                        video.play().catch(err => console.log("播放失败", err));
+                    } else {
+                        video.pause();
                     }
                 });
 
@@ -555,6 +575,7 @@
 
                 if (idx === currentIndex) {
                     vid.src = vid.dataset.src;
+                    vid.muted = true;
                     vid.load();
 
                     vid.play().then(() => {
