@@ -25,7 +25,7 @@
             inset: 0;
         }
 
-        /* 顶部：固定显示 */
+        /* 顶部 */
         .top-bar {
             position: fixed;
             top: 0;
@@ -49,15 +49,16 @@
             opacity: 0.85;
             pointer-events: auto;
             text-shadow: 0 2px 6px rgba(0, 0, 0, 1);
+            font-weight: 600;
         }
 
         .top-bar span.active {
             opacity: 1;
-            font-weight: bold;
+            font-weight: 800;
             text-decoration: underline;
         }
 
-        /* 中间视频区域 */
+        /* 视频区域 */
         .feed-wrap {
             position: fixed;
             top: 0;
@@ -81,32 +82,43 @@
             background: #000;
         }
 
-        /* 封面 */
-        .poster-box {
+        video {
             position: absolute;
             inset: 0;
-            z-index: 2;
-            background: #111;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .poster-box img {
             width: 100%;
             height: 100%;
             object-fit: cover;
+            object-position: center center;
+            z-index: 1;
+            background: #000;
         }
 
-        .poster-box .poster-tip {
+        /* 提示 */
+        .center-tip {
             position: absolute;
-            bottom: 80px;
-            font-size: 14px;
-            color: #fff;
-            text-shadow: 0 1px 4px #000;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 30px;
+            color: #bbb;
+            z-index: 10;
         }
 
-        /* 播放按钮 */
+        .center-tip .big {
+            font-size: 18px;
+            color: #fff;
+            margin-bottom: 10px;
+        }
+
+        .center-tip .small {
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        /* 播放遮罩 */
         .play-mask {
             position: absolute;
             inset: 0;
@@ -132,55 +144,18 @@
             fill: #fff;
         }
 
-        .feed-item.playing .play-mask,
-        .feed-item.playing .poster-box {
+        .feed-item.playing .play-mask {
             display: none;
         }
 
-        video {
-            position: absolute;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            object-position: center center;
-            z-index: 1;
-            background: #000;
-        }
-
-        /* 中间提示 */
-        .center-tip {
-            position: absolute;
-            inset: 0;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            text-align: center;
-            padding: 30px;
-            color: #bbb;
-            z-index: 10;
-        }
-
-        .center-tip .big {
-            font-size: 18px;
-            color: #fff;
-            margin-bottom: 10px;
-        }
-
-        .center-tip .small {
-            font-size: 14px;
-            line-height: 1.6;
-        }
-
-        /* 右侧固定操作栏 */
+        /* 右侧操作栏 */
         .side-actions {
             position: fixed;
             right: 12px;
             bottom: calc(90px + env(safe-area-inset-bottom));
             display: flex;
             flex-direction: column;
-            gap: 22px;
+            gap: 20px;
             align-items: center;
             z-index: 99999;
             background: transparent;
@@ -200,7 +175,7 @@
         }
 
         .action-btn:active {
-            transform: scale(0.92);
+            transform: scale(0.9);
         }
 
         .action-btn .icon {
@@ -215,11 +190,16 @@
             height: 28px;
         }
 
-        .action-btn.active .icon {
+        .action-btn.active {
             color: #ff4893;
         }
 
-        /* 视频信息 */
+        .action-btn .count {
+            font-size: 11px;
+            color: #fff;
+        }
+
+        /* 左下角信息 */
         .bottom-info {
             position: absolute;
             left: 16px;
@@ -249,6 +229,25 @@
         .author-name {
             font-size: 15px;
             font-weight: 500;
+        }
+
+        .follow-btn {
+            width: 28px;
+            height: 28px;
+            border: none;
+            border-radius: 50%;
+            background: #ff4893;
+            color: #fff;
+            font-size: 18px;
+            line-height: 1;
+            cursor: pointer;
+            display: grid;
+            place-items: center;
+        }
+
+        .follow-btn.followed {
+            background: #555;
+            font-size: 13px;
         }
 
         .video-caption {
@@ -316,34 +315,109 @@
             height: 26px;
         }
 
-        .nav-up,
-        .nav-down {
-            display: none;
+        /* 评论弹窗 */
+        .comment-panel {
             position: fixed;
-            left: 16px;
-            width: 40px;
-            height: 40px;
-            border: none;
-            border-radius: 50%;
-            background: rgba(255, 255, 255, 0.25);
-            color: #fff;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 65%;
+            background: #111;
+            border-radius: 18px 18px 0 0;
+            z-index: 999999;
+            transform: translateY(100%);
+            transition: transform 0.25s ease;
+            display: flex;
+            flex-direction: column;
+            padding: 16px;
+        }
+
+        .comment-panel.open {
+            transform: translateY(0);
+        }
+
+        .comment-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
             font-size: 16px;
-            z-index: 50;
+            font-weight: 700;
         }
 
-        .nav-up {
-            top: 45%;
+        .comment-close {
+            background: #333;
+            border: none;
+            color: #fff;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            font-size: 18px;
+            cursor: pointer;
         }
 
-        .nav-down {
-            top: 55%;
+        .comment-list {
+            flex: 1;
+            overflow-y: auto;
+            margin-bottom: 12px;
         }
 
-        @media (min-width: 720px) {
-            .nav-up,
-            .nav-down {
-                display: block;
-            }
+        .comment-item {
+            padding: 10px 0;
+            border-bottom: 1px solid #2a2a2a;
+            font-size: 14px;
+        }
+
+        .comment-item .user {
+            color: #bbb;
+            margin-right: 8px;
+        }
+
+        .comment-input-row {
+            display: flex;
+            gap: 8px;
+        }
+
+        .comment-input {
+            flex: 1;
+            padding: 12px 14px;
+            border: none;
+            border-radius: 22px;
+            background: #2a2a2a;
+            color: #fff;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .comment-send {
+            padding: 0 18px;
+            border: none;
+            border-radius: 22px;
+            background: #ff4893;
+            color: #fff;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        /* 提示 */
+        .toast {
+            position: fixed;
+            left: 50%;
+            bottom: 120px;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.85);
+            color: #fff;
+            padding: 10px 16px;
+            border-radius: 10px;
+            font-size: 14px;
+            z-index: 999999;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease;
+        }
+
+        .toast.show {
+            opacity: 1;
         }
     </style>
 </head>
@@ -363,7 +437,7 @@
         </div>
     </div>
 
-    <!-- 右侧固定操作栏 -->
+    <!-- 右侧操作栏 -->
     <div class="side-actions" id="sideActions">
         <div class="action-btn" data-action="like">
             <div class="icon">
@@ -371,6 +445,7 @@
                     <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
                 </svg>
             </div>
+            <div class="count" id="likeCount">0</div>
             <span data-i18n="txt_like">点赞</span>
         </div>
 
@@ -380,6 +455,7 @@
                     <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
                 </svg>
             </div>
+            <div class="count" id="commentCount">0</div>
             <span data-i18n="txt_comment">评论</span>
         </div>
 
@@ -416,7 +492,7 @@
         </div>
     </div>
 
-    <!-- 底部 -->
+    <!-- 底部导航 -->
     <div class="bottom-nav">
         <div class="nav-item active" onclick="location.href='index.html'">
             <div class="nav-icon">
@@ -431,9 +507,8 @@
         <div class="nav-item" onclick="location.href='explore.html'">
             <div class="nav-icon">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <circle cx="9" cy="7" r="4"/>
-                    <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
-                    <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                    <circle cx="12" cy="12" r="10"/>
+                    <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>
                 </svg>
             </div>
             <span data-i18n="txt_explore">探索</span>
@@ -467,15 +542,55 @@
         </div>
     </div>
 
+    <!-- 评论面板 -->
+    <div class="comment-panel" id="commentPanel">
+        <div class="comment-header">
+            <span>评论</span>
+            <button class="comment-close" id="commentClose">×</button>
+        </div>
+
+        <div class="comment-list" id="commentList"></div>
+
+        <div class="comment-input-row">
+            <input
+                class="comment-input"
+                id="commentInput"
+                type="text"
+                placeholder="写评论..."
+            >
+            <button class="comment-send" id="commentSend">发送</button>
+        </div>
+    </div>
+
+    <!-- 提示 -->
+    <div class="toast" id="toast"></div>
+
     <script src="lang.js"></script>
     <script>
         const feedWrap = document.getElementById("feedWrap");
         const centerTip = document.getElementById("centerTip");
         const sideActions = document.getElementById("sideActions");
+        const commentPanel = document.getElementById("commentPanel");
+        const commentClose = document.getElementById("commentClose");
+        const commentList = document.getElementById("commentList");
+        const commentInput = document.getElementById("commentInput");
+        const commentSend = document.getElementById("commentSend");
+        const toast = document.getElementById("toast");
 
         let currentIndex = 0;
         let videoList = [];
         let isSyncing = false;
+        let currentVideoId = "";
+
+        // 显示提示
+        function showToast(text) {
+            toast.textContent = text;
+            toast.classList.add("show");
+
+            setTimeout(() => {
+                toast.classList.remove("show");
+            }, 1600);
+        }
 
         function escapeHtml(str) {
             return String(str || "")
@@ -498,6 +613,118 @@
             centerTip.style.display = "none";
         }
 
+        // 读取本地数据
+        function getLocalData(key) {
+            try {
+                return JSON.parse(localStorage.getItem(key) || "[]");
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function saveLocalData(key, data) {
+            localStorage.setItem(key, JSON.stringify(data));
+        }
+
+        function getVideoId(item, index) {
+            return String(item.id || item.video_url || index);
+        }
+
+        function isLiked(videoId) {
+            return getLocalData("liked_videos").includes(videoId);
+        }
+
+        function isSaved(videoId) {
+            return getLocalData("saved_videos").includes(videoId);
+        }
+
+        function isFollowed(author) {
+            return getLocalData("followed_users").includes(author);
+        }
+
+        // 更新右侧按钮
+        function updateActionState() {
+            const likeBtn = sideActions.querySelector('[data-action="like"]');
+            const saveBtn = sideActions.querySelector('[data-action="save"]');
+            const likeCount = document.getElementById("likeCount");
+            const commentCount = document.getElementById("commentCount");
+
+            likeBtn.classList.toggle("active", isLiked(currentVideoId));
+            saveBtn.classList.toggle("active", isSaved(currentVideoId));
+
+            const liked = isLiked(currentVideoId);
+            likeCount.textContent = liked ? "1" : "0";
+
+            const comments = getComments(currentVideoId);
+            commentCount.textContent = comments.length;
+        }
+
+        // 评论
+        function getComments(videoId) {
+            const all = getLocalData("video_comments");
+            return all[videoId] || [];
+        }
+
+        function saveComments(videoId, comments) {
+            const all = getLocalData("video_comments");
+            all[videoId] = comments;
+            saveLocalData("video_comments", all);
+        }
+
+        function renderComments() {
+            const comments = getComments(currentVideoId);
+
+            if (comments.length === 0) {
+                commentList.innerHTML = `
+                    <div class="comment-item">
+                        还没有评论，来写第一条吧
+                    </div>
+                `;
+                return;
+            }
+
+            commentList.innerHTML = comments.map(item => `
+                <div class="comment-item">
+                    <span class="user">${escapeHtml(item.user || "我")}</span>
+                    <span>${escapeHtml(item.text || "")}</span>
+                </div>
+            `).join("");
+
+            commentList.scrollTop = commentList.scrollHeight;
+        }
+
+        function openCommentPanel() {
+            renderComments();
+            commentPanel.classList.add("open");
+        }
+
+        function closeCommentPanel() {
+            commentPanel.classList.remove("open");
+        }
+
+        function sendComment() {
+            const text = commentInput.value.trim();
+
+            if (!text) {
+                showToast("请输入评论");
+                return;
+            }
+
+            const comments = getComments(currentVideoId);
+            comments.push({
+                user: "我",
+                text: text,
+                time: Date.now()
+            });
+
+            saveComments(currentVideoId, comments);
+            commentInput.value = "";
+            renderComments();
+            updateActionState();
+            showToast("评论已发送");
+        }
+
+        // 加载视频
         async function loadVideos() {
             try {
                 const res = await fetch("/api/videos");
@@ -524,13 +751,12 @@
                 if (videoList.length === 0) {
                     showTip("No videos yet", "还没有作品");
                     return;
-               
+                }
 
-视频播放完成。下面继续补全代码：
-
-```html
                 currentIndex = 0;
                 renderFeed();
+                syncPlay();
+
             } catch (err) {
                 console.error(err);
                 showTip("Network error", err.message);
@@ -545,19 +771,30 @@
                 div.className = "feed-item";
                 div.dataset.index = idx;
 
+                const videoId = getVideoId(item, idx);
                 const title = escapeHtml(item.title || "");
                 const description = escapeHtml(item.description || "");
                 const videoUrl = escapeHtml(item.video_url || "");
-                const coverUrl = escapeHtml(item.cover_url || "");
                 const category = escapeHtml(item.category || "game");
+                const author = escapeHtml(item.author_name || "GamePlayer");
+                const followed = isFollowed(author);
 
                 div.innerHTML = `
-                    <div class="poster-box">
-                        ${coverUrl
-                            ? `<img src="${coverUrl}" alt="">`
-                            : `<div class="poster-tip">点击播放</div>`
-                        }
-                    </div>
+                    <video
+                        loop
+                        muted
+                        playsinline
+                        webkit-playsinline
+                        x5-playsinline
+                        x5-video-player-type="h5-page"
+                        x5-video-player-fullscreen="false"
+                        x5-video-orientation="portrait"
+                        preload="metadata"
+                        controlslist="nodownload nofullscreen noremoteplayback"
+                        disablepictureinpicture
+                        disableremoteplayback
+                        data-src="${videoUrl}"
+                    ></video>
 
                     <div class="play-mask">
                         <div class="play-icon">
@@ -570,23 +807,68 @@
                     <div class="bottom-info">
                         <div class="author-row">
                             <div class="avatar">G</div>
-                            <div class="author-name">@GamePlayer</div>
+                            <div class="author-name">@${author}</div>
+                            <button
+                                class="follow-btn ${followed ? "followed" : ""}"
+                                data-author="${author}"
+                            >
+                                ${followed ? "✓" : "+"}
+                            </button>
                         </div>
+
                         <div class="video-caption">${title}</div>
                         ${description ? `<div class="video-desc">${description}</div>` : ""}
                         <div class="tags">#${category} #Shorts</div>
                     </div>
-
-                    <button class="nav-up" onclick="goPrev()">↑</button>
-                    <button class="nav-down" onclick="goNext()">↓</button>
                 `;
 
                 const mask = div.querySelector(".play-mask");
+                const video = div.querySelector("video");
+                const followBtn = div.querySelector(".follow-btn");
+
+                function toggleVideo() {
+                    if (!video) return;
+
+                    if (video.paused) {
+                        video.play().catch(err => console.log("播放失败", err));
+                    } else {
+                        video.pause();
+                    }
+                }
 
                 mask.addEventListener("click", (e) => {
                     e.preventDefault();
                     e.stopPropagation();
-                    startPlay(div, videoUrl);
+                    toggleVideo();
+                });
+
+                video.addEventListener("click", (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    toggleVideo();
+                });
+
+                // 关注
+                followBtn.addEventListener("click", (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+
+                    const authorName = followBtn.dataset.author;
+                    let followedUsers = getLocalData("followed_users");
+
+                    if (followedUsers.includes(authorName)) {
+                        followedUsers = followedUsers.filter(name => name !== authorName);
+                        followBtn.textContent = "+";
+                        followBtn.classList.remove("followed");
+                        showToast("已取消关注");
+                    } else {
+                        followedUsers.push(authorName);
+                        followBtn.textContent = "✓";
+                        followBtn.classList.add("followed");
+                        showToast("关注成功");
+                    }
+
+                    saveLocalData("followed_users", followedUsers);
                 });
 
                 feedWrap.appendChild(div);
@@ -595,63 +877,53 @@
             hideTip();
         }
 
-        function startPlay(itemEl, videoUrl) {
-            if (itemEl.querySelector("video")) {
-                const oldVideo = itemEl.querySelector("video");
-                if (oldVideo.paused) {
-                    oldVideo.play().catch(err => console.log("播放失败", err));
-                } else {
-                    oldVideo.pause();
-                }
-                return;
-            }
+        function syncPlay() {
+            if (isSyncing) return;
+            isSyncing = true;
 
-            document.querySelectorAll(".feed-item").forEach(el => {
-                const v = el.querySelector("video");
-                if (v) {
-                    v.pause();
+            const items = document.querySelectorAll(".feed-item");
+
+            items.forEach((el, idx) => {
+                const vid = el.querySelector("video");
+                if (!vid) return;
+
+                if (idx === currentIndex) {
+                    const item = videoList[idx];
+                    currentVideoId = getVideoId(item, idx);
+
+                    if (!vid.src && vid.dataset.src) {
+                        vid.src = vid.dataset.src;
+                    }
+
+                    vid.muted = true;
+                    vid.setAttribute("playsinline", "");
+                    vid.setAttribute("webkit-playsinline", "");
+                    vid.setAttribute("x5-playsinline", "");
+                    vid.setAttribute("x5-video-player-type", "h5-page");
+                    vid.setAttribute("x5-video-player-fullscreen", "false");
+
+                    vid.play().then(() => {
+                        el.classList.add("playing");
+                    }).catch(err => {
+                        console.log("自动播放失败", err);
+                        el.classList.remove("playing");
+                    });
+
+                    vid.onplay = () => el.classList.add("playing");
+                    vid.onpause = () => el.classList.remove("playing");
+
+                    updateActionState();
+                } else {
+                    vid.pause();
+                    vid.removeAttribute("src");
+                    vid.load();
                     el.classList.remove("playing");
                 }
             });
 
-            const video = document.createElement("video");
-            video.loop = true;
-            video.muted = true;
-            video.playsInline = true;
-            video.setAttribute("playsinline", "");
-            video.setAttribute("webkit-playsinline", "");
-            video.setAttribute("x5-playsinline", "");
-            video.setAttribute("x5-video-player-type", "h5-page");
-            video.setAttribute("x5-video-player-fullscreen", "false");
-            video.setAttribute("x5-video-orientation", "portrait");
-            video.preload = "metadata";
-            video.setAttribute("controlslist", "nodownload nofullscreen noremoteplayback");
-            video.disablePictureInPicture = true;
-            video.disableRemotePlayback = true;
-            video.src = videoUrl;
-
-            itemEl.appendChild(video);
-
-            video.onplay = () => itemEl.classList.add("playing");
-            video.onpause = () => itemEl.classList.remove("playing");
-
-            video.play().then(() => {
-                itemEl.classList.add("playing");
-            }).catch(err => {
-                console.log("播放失败", err);
-                itemEl.classList.remove("playing");
-            });
-
-            video.addEventListener("click", (e) => {
-                e.preventDefault();
-                e.stopPropagation();
-
-                if (video.paused) {
-                    video.play().catch(err => console.log("播放失败", err));
-                } else {
-                    video.pause();
-                }
-            });
+            setTimeout(() => {
+                isSyncing = false;
+            }, 100);
         }
 
         function goNext() {
@@ -684,55 +956,95 @@
                 if (Math.abs(r.top) < 20) {
                     if (currentIndex !== idx) {
                         currentIndex = idx;
-
-                        const oldVideo = el.querySelector("video");
-                        if (oldVideo) {
-                            oldVideo.pause();
-                        }
+                        syncPlay();
                     }
                 }
             });
         });
 
-        // 右侧按钮点击事件
+        // 右侧按钮
         sideActions.addEventListener("click", (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+
             const btn = e.target.closest(".action-btn");
             if (!btn) return;
 
             const action = btn.dataset.action;
 
             switch (action) {
-                case "like":
-                    btn.classList.toggle("active");
-                    alert("已点赞");
+                case "like": {
+                    let likedList = getLocalData("liked_videos");
+
+                    if (likedList.includes(currentVideoId)) {
+                        likedList = likedList.filter(id => id !== currentVideoId);
+                        showToast("已取消点赞");
+                    } else {
+                        likedList.push(currentVideoId);
+                        showToast("点赞成功");
+                    }
+
+                    saveLocalData("liked_videos", likedList);
+                    updateActionState();
                     break;
+                }
 
                 case "comment":
-                    alert("打开评论区");
+                    openCommentPanel();
                     break;
 
-                case "save":
-                    btn.classList.toggle("active");
-                    alert("已收藏");
+                case "save": {
+                    let savedList = getLocalData("saved_videos");
+
+                    if (savedList.includes(currentVideoId)) {
+                        savedList = savedList.filter(id => id !== currentVideoId);
+                        showToast("已取消收藏");
+                    } else {
+                        savedList.push(currentVideoId);
+                        showToast("收藏成功");
+                    }
+
+                    saveLocalData("saved_videos", savedList);
+                    updateActionState();
                     break;
+                }
 
                 case "duet":
-                    alert("拍同款");
-                    location.href = "post.html";
+                    showToast("打开拍同款");
+                    location.href = "post.html?duet=" + encodeURIComponent(currentVideoId);
                     break;
 
                 case "share":
-                    alert("打开分享");
+                    if (navigator.share) {
+                        navigator.share({
+                            title: "LoopPlay",
+                            text: "来看看这个视频",
+                            url: location.href
+                        }).catch(err => console.log(err));
+                    } else {
+                        navigator.clipboard.writeText(location.href);
+                        showToast("链接已复制");
+                    }
                     break;
             }
         });
 
-        // 阻止跳到 mp4
+        commentClose.addEventListener("click", closeCommentPanel);
+        commentSend.addEventListener("click", sendComment);
+
+        commentInput.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") {
+                sendComment();
+            }
+        });
+
+        // 防止跳到 mp4
         document.addEventListener("click", function (e) {
             const anchor = e.target.closest("a");
             if (!anchor) return;
 
             const href = anchor.getAttribute("href") || "";
+
             if (
                 href.endsWith(".mp4") ||
                 href.endsWith(".webm") ||
