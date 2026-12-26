@@ -25,7 +25,7 @@
             inset: 0;
         }
 
-        /* 顶部：完全透明 */
+        /* 顶部：固定显示 */
         .top-bar {
             position: fixed;
             top: 0;
@@ -40,22 +40,20 @@
             font-size: 18px;
             color: #fff;
             background: transparent;
-            z-index: 99999 !important;
+            z-index: 99999;
             pointer-events: none;
         }
 
         .top-bar span {
             cursor: pointer;
-            opacity: 0.85 !important;
-            color: #fff !important;
+            opacity: 0.85;
             pointer-events: auto;
             text-shadow: 0 2px 6px rgba(0, 0, 0, 1);
-            font-weight: 600;
         }
 
         .top-bar span.active {
-            opacity: 1 !important;
-            font-weight: 800;
+            opacity: 1;
+            font-weight: bold;
             text-decoration: underline;
         }
 
@@ -81,6 +79,62 @@
             position: relative;
             overflow: hidden;
             background: #000;
+        }
+
+        /* 封面 */
+        .poster-box {
+            position: absolute;
+            inset: 0;
+            z-index: 2;
+            background: #111;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .poster-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .poster-box .poster-tip {
+            position: absolute;
+            bottom: 80px;
+            font-size: 14px;
+            color: #fff;
+            text-shadow: 0 1px 4px #000;
+        }
+
+        /* 播放按钮 */
+        .play-mask {
+            position: absolute;
+            inset: 0;
+            z-index: 5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0, 0, 0, 0.12);
+        }
+
+        .play-icon {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            background: rgba(0, 0, 0, 0.45);
+            display: grid;
+            place-items: center;
+        }
+
+        .play-icon svg {
+            width: 32px;
+            height: 32px;
+            fill: #fff;
+        }
+
+        .feed-item.playing .play-mask,
+        .feed-item.playing .poster-box {
+            display: none;
         }
 
         video {
@@ -119,46 +173,16 @@
             line-height: 1.6;
         }
 
-        /* 播放遮罩 */
-        .play-mask {
-            position: absolute;
-            inset: 0;
-            z-index: 5;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: rgba(0, 0, 0, 0.12);
-        }
-
-        .play-icon {
-            width: 70px;
-            height: 70px;
-            border-radius: 50%;
-            background: rgba(0, 0, 0, 0.45);
-            display: grid;
-            place-items: center;
-        }
-
-        .play-icon svg {
-            width: 32px;
-            height: 32px;
-            fill: #fff;
-        }
-
-        .feed-item.playing .play-mask {
-            display: none;
-        }
-
-        /* 右侧按钮：透明 */
+        /* 右侧固定操作栏 */
         .side-actions {
             position: fixed;
-            right: 14px;
+            right: 12px;
             bottom: calc(90px + env(safe-area-inset-bottom));
             display: flex;
             flex-direction: column;
-            gap: 18px;
+            gap: 22px;
             align-items: center;
-            z-index: 50;
+            z-index: 99999;
             background: transparent;
             text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
         }
@@ -169,18 +193,30 @@
             align-items: center;
             gap: 4px;
             font-size: 12px;
+            color: #fff;
+            cursor: pointer;
+            user-select: none;
+            transition: transform 0.15s ease;
+        }
+
+        .action-btn:active {
+            transform: scale(0.92);
         }
 
         .action-btn .icon {
-            width: 44px;
-            height: 44px;
+            width: 48px;
+            height: 48px;
             display: grid;
             place-items: center;
         }
 
         .action-btn .icon svg {
-            width: 26px;
-            height: 26px;
+            width: 28px;
+            height: 28px;
+        }
+
+        .action-btn.active .icon {
+            color: #ff4893;
         }
 
         /* 视频信息 */
@@ -227,7 +263,7 @@
             line-height: 1.5;
         }
 
-        /* 底部导航：保持纯黑 */
+        /* 底部导航 */
         .bottom-nav {
             position: fixed;
             left: 0;
@@ -235,11 +271,11 @@
             bottom: 0;
             height: calc(78px + env(safe-area-inset-bottom));
             padding-bottom: env(safe-area-inset-bottom);
-            background: #000 !important;
+            background: #000;
             display: grid;
             grid-template-columns: repeat(5, 1fr);
             align-items: center;
-            z-index: 99999 !important;
+            z-index: 99999;
             border-top: 1px solid rgba(255, 255, 255, 0.1);
         }
 
@@ -312,14 +348,14 @@
     </style>
 </head>
 <body>
-    <!-- 顶部透明 -->
+    <!-- 顶部 -->
     <div class="top-bar">
         <span data-i18n="txt_follow">关注</span>
         <span class="active" data-i18n="txt_discover">发现</span>
         <span data-i18n="txt_nearby">附近</span>
     </div>
 
-    <!-- 中间视频区域 -->
+    <!-- 视频列表 -->
     <div class="feed-wrap" id="feedWrap">
         <div class="center-tip" id="centerTip">
             <div class="big">Loading...</div>
@@ -327,9 +363,9 @@
         </div>
     </div>
 
-    <!-- 右侧 -->
-    <div class="side-actions">
-        <div class="action-btn">
+    <!-- 右侧固定操作栏 -->
+    <div class="side-actions" id="sideActions">
+        <div class="action-btn" data-action="like">
             <div class="icon">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
                     <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
@@ -338,7 +374,7 @@
             <span data-i18n="txt_like">点赞</span>
         </div>
 
-        <div class="action-btn">
+        <div class="action-btn" data-action="comment">
             <div class="icon">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
@@ -347,7 +383,7 @@
             <span data-i18n="txt_comment">评论</span>
         </div>
 
-        <div class="action-btn">
+        <div class="action-btn" data-action="save">
             <div class="icon">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
@@ -356,7 +392,19 @@
             <span data-i18n="txt_save">收藏</span>
         </div>
 
-        <div class="action-btn">
+        <div class="action-btn" data-action="duet">
+            <div class="icon">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                    <circle cx="9" cy="7" r="4"/>
+                    <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                </svg>
+            </div>
+            <span>拍同款</span>
+        </div>
+
+        <div class="action-btn" data-action="share">
             <div class="icon">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
@@ -368,7 +416,7 @@
         </div>
     </div>
 
-    <!-- 底部纯黑 -->
+    <!-- 底部 -->
     <div class="bottom-nav">
         <div class="nav-item active" onclick="location.href='index.html'">
             <div class="nav-icon">
@@ -383,8 +431,9 @@
         <div class="nav-item" onclick="location.href='explore.html'">
             <div class="nav-icon">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <circle cx="12" cy="12" r="10"/>
-                    <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>
+                    <circle cx="9" cy="7" r="4"/>
+                    <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
                 </svg>
             </div>
             <span data-i18n="txt_explore">探索</span>
@@ -422,6 +471,7 @@
     <script>
         const feedWrap = document.getElementById("feedWrap");
         const centerTip = document.getElementById("centerTip");
+        const sideActions = document.getElementById("sideActions");
 
         let currentIndex = 0;
         let videoList = [];
@@ -474,12 +524,13 @@
                 if (videoList.length === 0) {
                     showTip("No videos yet", "还没有作品");
                     return;
-                }
+               
 
+视频播放完成。下面继续补全代码：
+
+```html
                 currentIndex = 0;
                 renderFeed();
-                syncPlay();
-
             } catch (err) {
                 console.error(err);
                 showTip("Network error", err.message);
@@ -497,24 +548,16 @@
                 const title = escapeHtml(item.title || "");
                 const description = escapeHtml(item.description || "");
                 const videoUrl = escapeHtml(item.video_url || "");
+                const coverUrl = escapeHtml(item.cover_url || "");
                 const category = escapeHtml(item.category || "game");
 
                 div.innerHTML = `
-                    <video
-                        loop
-                        muted
-                        playsinline
-                        webkit-playsinline
-                        x5-playsinline
-                        x5-video-player-type="h5-page"
-                        x5-video-player-fullscreen="false"
-                        x5-video-orientation="portrait"
-                        preload="metadata"
-                        controlslist="nodownload nofullscreen noremoteplayback"
-                        disablepictureinpicture
-                        disableremoteplayback
-                        data-src="${videoUrl}"
-                    ></video>
+                    <div class="poster-box">
+                        ${coverUrl
+                            ? `<img src="${coverUrl}" alt="">`
+                            : `<div class="poster-tip">点击播放</div>`
+                        }
+                    </div>
 
                     <div class="play-mask">
                         <div class="play-icon">
@@ -539,28 +582,11 @@
                 `;
 
                 const mask = div.querySelector(".play-mask");
-                const video = div.querySelector("video");
-
-                function toggleVideo() {
-                    if (!video) return;
-
-                    if (video.paused) {
-                        video.play().catch(err => console.log("播放失败", err));
-                    } else {
-                        video.pause();
-                    }
-                }
 
                 mask.addEventListener("click", (e) => {
                     e.preventDefault();
                     e.stopPropagation();
-                    toggleVideo();
-                });
-
-                video.addEventListener("click", (e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    toggleVideo();
+                    startPlay(div, videoUrl);
                 });
 
                 feedWrap.appendChild(div);
@@ -569,48 +595,63 @@
             hideTip();
         }
 
-        function syncPlay() {
-            if (isSyncing) return;
-            isSyncing = true;
-
-            const items = document.querySelectorAll(".feed-item");
-
-            items.forEach((el, idx) => {
-                const vid = el.querySelector("video");
-                if (!vid) return;
-
-                if (idx === currentIndex) {
-                    if (!vid.src && vid.dataset.src) {
-                        vid.src = vid.dataset.src;
-                    }
-
-                    vid.muted = true;
-                    vid.setAttribute("playsinline", "");
-                    vid.setAttribute("webkit-playsinline", "");
-                    vid.setAttribute("x5-playsinline", "");
-                    vid.setAttribute("x5-video-player-type", "h5-page");
-                    vid.setAttribute("x5-video-player-fullscreen", "false");
-
-                    vid.play().then(() => {
-                        el.classList.add("playing");
-                    }).catch(err => {
-                        console.log("自动播放失败", err);
-                        el.classList.remove("playing");
-                    });
-
-                    vid.onplay = () => el.classList.add("playing");
-                    vid.onpause = () => el.classList.remove("playing");
+        function startPlay(itemEl, videoUrl) {
+            if (itemEl.querySelector("video")) {
+                const oldVideo = itemEl.querySelector("video");
+                if (oldVideo.paused) {
+                    oldVideo.play().catch(err => console.log("播放失败", err));
                 } else {
-                    vid.pause();
-                    vid.removeAttribute("src");
-                    vid.load();
+                    oldVideo.pause();
+                }
+                return;
+            }
+
+            document.querySelectorAll(".feed-item").forEach(el => {
+                const v = el.querySelector("video");
+                if (v) {
+                    v.pause();
                     el.classList.remove("playing");
                 }
             });
 
-            setTimeout(() => {
-                isSyncing = false;
-            }, 100);
+            const video = document.createElement("video");
+            video.loop = true;
+            video.muted = true;
+            video.playsInline = true;
+            video.setAttribute("playsinline", "");
+            video.setAttribute("webkit-playsinline", "");
+            video.setAttribute("x5-playsinline", "");
+            video.setAttribute("x5-video-player-type", "h5-page");
+            video.setAttribute("x5-video-player-fullscreen", "false");
+            video.setAttribute("x5-video-orientation", "portrait");
+            video.preload = "metadata";
+            video.setAttribute("controlslist", "nodownload nofullscreen noremoteplayback");
+            video.disablePictureInPicture = true;
+            video.disableRemotePlayback = true;
+            video.src = videoUrl;
+
+            itemEl.appendChild(video);
+
+            video.onplay = () => itemEl.classList.add("playing");
+            video.onpause = () => itemEl.classList.remove("playing");
+
+            video.play().then(() => {
+                itemEl.classList.add("playing");
+            }).catch(err => {
+                console.log("播放失败", err);
+                itemEl.classList.remove("playing");
+            });
+
+            video.addEventListener("click", (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+
+                if (video.paused) {
+                    video.play().catch(err => console.log("播放失败", err));
+                } else {
+                    video.pause();
+                }
+            });
         }
 
         function goNext() {
@@ -643,13 +684,50 @@
                 if (Math.abs(r.top) < 20) {
                     if (currentIndex !== idx) {
                         currentIndex = idx;
-                        syncPlay();
+
+                        const oldVideo = el.querySelector("video");
+                        if (oldVideo) {
+                            oldVideo.pause();
+                        }
                     }
                 }
             });
         });
 
-        // 防止任何地方跳到 mp4
+        // 右侧按钮点击事件
+        sideActions.addEventListener("click", (e) => {
+            const btn = e.target.closest(".action-btn");
+            if (!btn) return;
+
+            const action = btn.dataset.action;
+
+            switch (action) {
+                case "like":
+                    btn.classList.toggle("active");
+                    alert("已点赞");
+                    break;
+
+                case "comment":
+                    alert("打开评论区");
+                    break;
+
+                case "save":
+                    btn.classList.toggle("active");
+                    alert("已收藏");
+                    break;
+
+                case "duet":
+                    alert("拍同款");
+                    location.href = "post.html";
+                    break;
+
+                case "share":
+                    alert("打开分享");
+                    break;
+            }
+        });
+
+        // 阻止跳到 mp4
         document.addEventListener("click", function (e) {
             const anchor = e.target.closest("a");
             if (!anchor) return;
