@@ -25,7 +25,6 @@
             inset: 0;
         }
 
-        /* 顶部 */
         .top-bar {
             position: fixed;
             top: 0;
@@ -58,7 +57,6 @@
             text-decoration: underline;
         }
 
-        /* 视频区域 */
         .feed-wrap {
             position: fixed;
             top: 0;
@@ -93,7 +91,6 @@
             background: #000;
         }
 
-        /* 提示 */
         .center-tip {
             position: absolute;
             inset: 0;
@@ -118,7 +115,6 @@
             line-height: 1.6;
         }
 
-        /* 播放遮罩 */
         .play-mask {
             position: absolute;
             inset: 0;
@@ -148,7 +144,6 @@
             display: none;
         }
 
-        /* 右侧操作栏 */
         .side-actions {
             position: fixed;
             right: 12px;
@@ -199,7 +194,6 @@
             color: #fff;
         }
 
-        /* 左下角信息 */
         .bottom-info {
             position: absolute;
             left: 16px;
@@ -262,7 +256,6 @@
             line-height: 1.5;
         }
 
-        /* 底部导航 */
         .bottom-nav {
             position: fixed;
             left: 0;
@@ -315,7 +308,6 @@
             height: 26px;
         }
 
-        /* 评论弹窗 */
         .comment-panel {
             position: fixed;
             left: 0;
@@ -399,7 +391,6 @@
             cursor: pointer;
         }
 
-        /* 提示 */
         .toast {
             position: fixed;
             left: 50%;
@@ -422,14 +413,12 @@
     </style>
 </head>
 <body>
-    <!-- 顶部 -->
     <div class="top-bar">
         <span data-i18n="txt_follow">关注</span>
         <span class="active" data-i18n="txt_discover">发现</span>
         <span data-i18n="txt_nearby">附近</span>
     </div>
 
-    <!-- 视频列表 -->
     <div class="feed-wrap" id="feedWrap">
         <div class="center-tip" id="centerTip">
             <div class="big">Loading...</div>
@@ -437,7 +426,6 @@
         </div>
     </div>
 
-    <!-- 右侧操作栏 -->
     <div class="side-actions" id="sideActions">
         <div class="action-btn" data-action="like">
             <div class="icon">
@@ -492,7 +480,6 @@
         </div>
     </div>
 
-    <!-- 底部导航 -->
     <div class="bottom-nav">
         <div class="nav-item active" onclick="location.href='index.html'">
             <div class="nav-icon">
@@ -542,7 +529,6 @@
         </div>
     </div>
 
-    <!-- 评论面板 -->
     <div class="comment-panel" id="commentPanel">
         <div class="comment-header">
             <span>评论</span>
@@ -562,7 +548,6 @@
         </div>
     </div>
 
-    <!-- 提示 -->
     <div class="toast" id="toast"></div>
 
     <script src="lang.js"></script>
@@ -576,13 +561,30 @@
         const commentInput = document.getElementById("commentInput");
         const commentSend = document.getElementById("commentSend");
         const toast = document.getElementById("toast");
+        const likeCountEl = document.getElementById("likeCount");
+        const commentCountEl = document.getElementById("commentCount");
 
         let currentIndex = 0;
         let videoList = [];
         let isSyncing = false;
         let currentVideoId = "";
+        let currentAuthorId = "";
+        let currentAuthorName = "";
 
-        // 显示提示
+        // 获取或创建访客 ID
+        function getUserId() {
+            let uid = localStorage.getItem("loop_user_id");
+
+            if (!uid) {
+                uid = "u_" + Date.now() + "_" + Math.random().toString(36).slice(2);
+                localStorage.setItem("loop_user_id", uid);
+            }
+
+            return uid;
+        }
+
+        const USER_ID = getUserId();
+
         function showToast(text) {
             toast.textContent = text;
             toast.classList.add("show");
@@ -613,84 +615,162 @@
             centerTip.style.display = "none";
         }
 
-        // 读取本地数据
-        function getLocalData(key) {
-            try {
-                return JSON.parse(localStorage.getItem(key) || "[]");
-            } catch (e) {
-                return [];
-            }
-        }
-
-        function saveLocalData(key, data) {
-            localStorage.setItem(key, JSON.stringify(data));
-        }
-
         function getVideoId(item, index) {
-            return String(item.id || item.video_url || index);
+            return String(item.video_id || item.id || item.video_url || index);
         }
 
-        function isLiked(videoId) {
-            return getLocalData("liked_videos").includes(videoId);
+        function getAuthorId(item) {
+            return String(item.author_id || item.author_name || "");
         }
 
-        function isSaved(videoId) {
-            return getLocalData("saved_videos").includes(videoId);
+        function getAuthorName(item) {
+            return String(item.author_name || "GamePlayer");
         }
 
-        function isFollowed(author) {
-            return getLocalData("followed_users").includes(author);
+        // ========== API 请求 ==========
+        async function apiGetLike(videoId) {
+            const res = await fetch(`/api/like?video_id=${encodeURIComponent(videoId)}&user_id=${encodeURIComponent(USER_ID)}`);
+            return await res.json();
         }
 
-        // 更新右侧按钮
-        function updateActionState() {
+        async function apiPostLike(videoId) {
+            const res = await fetch("/api/like", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    video_id: videoId,
+                    user_id: USER_ID
+                })
+            });
+            return await res.json();
+        }
+
+        async function apiGetFollow(authorId) {
+            const res = await fetch(`/api/follow?author_id=${encodeURIComponent(authorId)}&user_id=${encodeURIComponent(USER_ID)}`);
+            return await res.json();
+        }
+
+        async function apiPostFollow(authorId) {
+            const res = await fetch("/api/follow", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    author_id: authorId,
+                    user_id: USER_ID
+                })
+            });
+            return await res.json();
+        }
+
+        async function apiGetSave(videoId) {
+            const res = await fetch(`/api/save?video_id=${encodeURIComponent(videoId)}&user_id=${encodeURIComponent(USER_ID)}`);
+            return await res.json();
+        }
+
+        async function apiPostSave(videoId) {
+            const res = await fetch("/api/save", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    video_id: videoId,
+                    user_id: USER_ID
+                })
+            });
+            return await res.json();
+        }
+
+        async function apiGetComment(videoId) {
+            const res = await fetch(`/api/comment?video_id=${encodeURIComponent(videoId)}`);
+            return await res.json();
+        }
+
+        async function apiPostComment(videoId, content) {
+            const res = await fetch("/api/comment", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    video_id: videoId,
+                    user_id: USER_ID,
+                    user_name: "访客",
+                    content: content
+                })
+            });
+            return await res.json();
+        }
+
+        // ========== 读取当前视频状态 ==========
+        async function refreshCurrentState() {
+            if (!currentVideoId) return;
+
             const likeBtn = sideActions.querySelector('[data-action="like"]');
             const saveBtn = sideActions.querySelector('[data-action="save"]');
-            const likeCount = document.getElementById("likeCount");
-            const commentCount = document.getElementById("commentCount");
+            const followBtn = document.querySelector(".feed-item.playing .follow-btn");
 
-            likeBtn.classList.toggle("active", isLiked(currentVideoId));
-            saveBtn.classList.toggle("active", isSaved(currentVideoId));
-
-            const liked = isLiked(currentVideoId);
-            likeCount.textContent = liked ? "1" : "0";
-
-            const comments = getComments(currentVideoId);
-            commentCount.textContent = comments.length;
-        }
-
-        // 评论
-        function getComments(videoId) {
-            const all = getLocalData("video_comments");
-            return all[videoId] || [];
-        }
-
-        function saveComments(videoId, comments) {
-            const all = getLocalData("video_comments");
-            all[videoId] = comments;
-            saveLocalData("video_comments", all);
-        }
-
-        function renderComments() {
-            const comments = getComments(currentVideoId);
-
-            if (comments.length === 0) {
-                commentList.innerHTML = `
-                    <div class="comment-item">
-                        还没有评论，来写第一条吧
-                    </div>
-                `;
-                return;
+            try {
+                const likeData = await apiGetLike(currentVideoId);
+                likeCountEl.textContent = likeData.count ?? 0;
+                likeBtn.classList.toggle("active", !!likeData.liked);
+            } catch (err) {
+                console.error("读取点赞失败", err);
             }
 
-            commentList.innerHTML = comments.map(item => `
-                <div class="comment-item">
-                    <span class="user">${escapeHtml(item.user || "我")}</span>
-                    <span>${escapeHtml(item.text || "")}</span>
-                </div>
-            `).join("");
+            try {
+                const saveData = await apiGetSave(currentVideoId);
+                saveBtn.classList.toggle("active", !!saveData.saved);
+            } catch (err) {
+                console.error("读取收藏失败", err);
+            }
 
-            commentList.scrollTop = commentList.scrollHeight;
+            try {
+                const commentData = await apiGetComment(currentVideoId);
+                const comments = commentData.comments || [];
+                commentCountEl.textContent = comments.length;
+            } catch (err) {
+                console.error("读取评论失败", err);
+            }
+
+            if (currentAuthorId && followBtn) {
+                try {
+                    const followData = await apiGetFollow(currentAuthorId);
+                    followBtn.classList.toggle("followed", !!followData.followed);
+                    followBtn.textContent = followData.followed ? "✓" : "+";
+                } catch (err) {
+                    console.error("读取关注失败", err);
+                }
+            }
+        }
+
+        // ========== 评论 ==========
+        async function renderComments() {
+            if (!currentVideoId) return;
+
+            try {
+                const data = await apiGetComment(currentVideoId);
+                const comments = data.comments || [];
+
+                if (comments.length === 0) {
+                    commentList.innerHTML = `
+                        <div class="comment-item">
+                            还没有评论，来写第一条吧
+                        </div>
+                    `;
+                    return;
+                }
+
+                commentList.innerHTML = comments.map(item => `
+                    <div class="comment-item">
+                        <span class="user">${escapeHtml(item.user_name || "访客")}</span>
+                        <span>${escapeHtml(item.content || "")}</span>
+                    </div>
+                `).join("");
+
+                commentList.scrollTop = commentList.scrollHeight;
+            } catch (err) {
+                console.error(err);
+                commentList.innerHTML = `
+                    <div class="comment-item">评论加载失败</div>
+                `;
+            }
         }
 
         function openCommentPanel() {
@@ -702,7 +782,7 @@
             commentPanel.classList.remove("open");
         }
 
-        function sendComment() {
+        async function sendComment() {
             const text = commentInput.value.trim();
 
             if (!text) {
@@ -710,21 +790,22 @@
                 return;
             }
 
-            const comments = getComments(currentVideoId);
-            comments.push({
-                user: "我",
-                text: text,
-                time: Date.now()
-            });
+            try {
+                await apiPostComment(currentVideoId, text);
+                commentInput.value = "";
+                await renderComments();
 
-            saveComments(currentVideoId, comments);
-            commentInput.value = "";
-            renderComments();
-            updateActionState();
-            showToast("评论已发送");
+                const data = await apiGetComment(currentVideoId);
+                commentCountEl.textContent = (data.comments || []).length;
+
+                showToast("评论已发送");
+            } catch (err) {
+                console.error(err);
+                showToast("评论发送失败");
+            }
         }
 
-        // 加载视频
+        // ========== 加载视频 ==========
         async function loadVideos() {
             try {
                 const res = await fetch("/api/videos");
@@ -772,12 +853,15 @@
                 div.dataset.index = idx;
 
                 const videoId = getVideoId(item, idx);
+                const authorId = getAuthorId(item);
+                const authorName = getAuthorName(item);
                 const title = escapeHtml(item.title || "");
                 const description = escapeHtml(item.description || "");
                 const videoUrl = escapeHtml(item.video_url || "");
                 const category = escapeHtml(item.category || "game");
-                const author = escapeHtml(item.author_name || "GamePlayer");
-                const followed = isFollowed(author);
+
+                div.dataset.videoid = videoId;
+                div.dataset.authorid = authorId;
 
                 div.innerHTML = `
                     <video
@@ -807,13 +891,12 @@
                     <div class="bottom-info">
                         <div class="author-row">
                             <div class="avatar">G</div>
-                            <div class="author-name">@${author}</div>
+                            <div class="author-name">@${escapeHtml(authorName)}</div>
                             <button
-                                class="follow-btn ${followed ? "followed" : ""}"
-                                data-author="${author}"
-                            >
-                                ${followed ? "✓" : "+"}
-                            </button>
+                                class="follow-btn"
+                                data-author-id="${escapeHtml(authorId)}"
+                                data-author-name="${escapeHtml(authorName)}"
+                            >+</button>
                         </div>
 
                         <div class="video-caption">${title}</div>
@@ -848,27 +931,25 @@
                     toggleVideo();
                 });
 
-                // 关注
-                followBtn.addEventListener("click", (e) => {
+                followBtn.addEventListener("click", async (e) => {
                     e.preventDefault();
                     e.stopPropagation();
 
-                    const authorName = followBtn.dataset.author;
-                    let followedUsers = getLocalData("followed_users");
-
-                    if (followedUsers.includes(authorName)) {
-                        followedUsers = followedUsers.filter(name => name !== authorName);
-                        followBtn.textContent = "+";
-                        followBtn.classList.remove("followed");
-                        showToast("已取消关注");
-                    } else {
-                        followedUsers.push(authorName);
-                        followBtn.textContent = "✓";
-                        followBtn.classList.add("followed");
-                        showToast("关注成功");
+                    const authorId = followBtn.dataset.authorId;
+                    if (!authorId) {
+                        showToast("作者 ID 不存在");
+                        return;
                     }
 
-                    saveLocalData("followed_users", followedUsers);
+                    try {
+                        const ret = await apiPostFollow(authorId);
+                        followBtn.classList.toggle("followed", !!ret.followed);
+                        followBtn.textContent = ret.followed ? "✓" : "+";
+                        showToast(ret.followed ? "关注成功" : "已取消关注");
+                    } catch (err) {
+                        console.error(err);
+                        showToast("操作失败");
+                    }
                 });
 
                 feedWrap.appendChild(div);
@@ -890,6 +971,8 @@
                 if (idx === currentIndex) {
                     const item = videoList[idx];
                     currentVideoId = getVideoId(item, idx);
+                    currentAuthorId = getAuthorId(item);
+                    currentAuthorName = getAuthorName(item);
 
                     if (!vid.src && vid.dataset.src) {
                         vid.src = vid.dataset.src;
@@ -912,7 +995,7 @@
                     vid.onplay = () => el.classList.add("playing");
                     vid.onpause = () => el.classList.remove("playing");
 
-                    updateActionState();
+                    refreshCurrentState();
                 } else {
                     vid.pause();
                     vid.removeAttribute("src");
@@ -962,8 +1045,8 @@
             });
         });
 
-        // 右侧按钮
-        sideActions.addEventListener("click", (e) => {
+        // ========== 右侧按钮 ==========
+        sideActions.addEventListener("click", async (e) => {
             e.preventDefault();
             e.stopPropagation();
 
@@ -974,18 +1057,15 @@
 
             switch (action) {
                 case "like": {
-                    let likedList = getLocalData("liked_videos");
-
-                    if (likedList.includes(currentVideoId)) {
-                        likedList = likedList.filter(id => id !== currentVideoId);
-                        showToast("已取消点赞");
-                    } else {
-                        likedList.push(currentVideoId);
-                        showToast("点赞成功");
+                    try {
+                        const ret = await apiPostLike(currentVideoId);
+                        likeCountEl.textContent = ret.count ?? 0;
+                        btn.classList.toggle("active", !!ret.liked);
+                        showToast(ret.liked ? "点赞成功" : "已取消点赞");
+                    } catch (err) {
+                        console.error(err);
+                        showToast("点赞失败");
                     }
-
-                    saveLocalData("liked_videos", likedList);
-                    updateActionState();
                     break;
                 }
 
@@ -994,18 +1074,14 @@
                     break;
 
                 case "save": {
-                    let savedList = getLocalData("saved_videos");
-
-                    if (savedList.includes(currentVideoId)) {
-                        savedList = savedList.filter(id => id !== currentVideoId);
-                        showToast("已取消收藏");
-                    } else {
-                        savedList.push(currentVideoId);
-                        showToast("收藏成功");
+                    try {
+                        const ret = await apiPostSave(currentVideoId);
+                        btn.classList.toggle("active", !!ret.saved);
+                        showToast(ret.saved ? "收藏成功" : "已取消收藏");
+                    } catch (err) {
+                        console.error(err);
+                        showToast("收藏失败");
                     }
-
-                    saveLocalData("saved_videos", savedList);
-                    updateActionState();
                     break;
                 }
 
@@ -1038,7 +1114,6 @@
             }
         });
 
-        // 防止跳到 mp4
         document.addEventListener("click", function (e) {
             const anchor = e.target.closest("a");
             if (!anchor) return;
