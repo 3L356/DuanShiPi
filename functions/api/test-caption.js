@@ -94,31 +94,87 @@ async function updateCaption(env, captionId, fields) {
   return env.DB.prepare(sql).bind(...values).run();
 }
 
-async function getCaption(env, captionId) {
+async function getRecentCaptions(env, limit = 5) {
   if (!env.DB) {
     throw new Error("D1 binding DB is missing");
   }
 
-  const caption = await env.DB.prepare(
+  const result = await env.DB.prepare(
     `
     SELECT
       id,
       video_id,
       language,
       source_language,
-      content,
       status,
-      retry_count
+      retry_count,
+      created_at
     FROM captions
-    WHERE id = ?
-    LIMIT 1
+    ORDER BY created_at DESC
+    LIMIT ?
     `
   )
-    .bind(captionId)
-    .first();
+    .bind(limit)
+    .all();
 
-  if (!caption) {
-    throw new Error(`Caption not found: ${captionId}`);
+  return result.results || [];
+}
+
+async function getCaption(env, captionId) {
+  if (!env.DB) {
+    throw new Error("D1 binding DB is missing");
+  }
+
+  let caption;
+
+  if (captionId) {
+    caption = await env.DB.prepare(
+      `
+      SELECT
+        id,
+        video_id,
+        language,
+        source_language,
+        content,
+        status,
+        retry_count,
+        created_at
+      FROM captions
+      WHERE id = ?
+      LIMIT 1
+      `
+    )
+      .bind(captionId)
+      .first();
+
+    if (!caption) {
+      const recent = await getRecentCaptions(env, 5);
+
+      const error = new Error(`Caption not found: ${captionId}`);
+      error.recentCaptions = recent;
+      throw error;
+    }
+  } else {
+    caption = await env.DB.prepare(
+      `
+      SELECT
+        id,
+        video_id,
+        language,
+        source_language,
+        content,
+        status,
+        retry_count,
+        created_at
+      FROM captions
+      ORDER BY created_at DESC
+      LIMIT 1
+      `
+    ).first();
+
+    if (!caption) {
+      throw new Error("No caption records found in captions table");
+    }
   }
 
   const video = await env.DB.prepare(
@@ -228,6 +284,8 @@ async function runWhisper(env, audio, language) {
 }
 
 export async function onRequestGet({ request, env }) {
+  let captionIdForError = "";
+
   try {
     const auth = checkKey(request, env);
     if (!auth.ok) {
@@ -239,15 +297,21 @@ export async function onRequestGet({ request, env }) {
     const directAudioUrl = getParam(url, "audioUrl");
     const queryLanguage = getParam(url, "language");
 
+    captionIdForError = captionId;
+
     let caption = null;
     let video = null;
     let audioUrl = directAudioUrl;
     let language = queryLanguage || "auto";
 
-    if (captionId) {
+    // 只要不是直接测试音频，就读取字幕记录。
+    // 不传 captionId 时，自动读取最新记录。
+    if (!directAudioUrl) {
       const data = await getCaption(env, captionId);
       caption = data.caption;
       video = data.video;
+
+      captionIdForError = caption.id;
 
       language =
         queryLanguage ||
@@ -256,18 +320,16 @@ export async function onRequestGet({ request, env }) {
         video?.source_language ||
         "auto";
 
-      if (!directAudioUrl) {
-        audioUrl = video?.video_url || "";
-      }
+      audioUrl = video?.video_url || "";
 
       if (!audioUrl) {
-        throw new Error("No audio or video URL found");
+        throw new Error("No video_url found for this caption record");
       }
 
       const lowerUrl = audioUrl.toLowerCase().split("?")[0];
 
       if (lowerUrl.endsWith(".mp4")) {
-        await updateCaption(env, captionId, {
+        await updateCaption(env, caption.id, {
           status: "error",
           error_message:
             "MP4 cannot be decoded directly by this test endpoint. Provide an MP3/WAV URL or add audio extraction."
@@ -278,7 +340,7 @@ export async function onRequestGet({ request, env }) {
             ok: false,
             error:
               "The stored file is MP4. This first test needs an MP3/WAV URL or an audio extraction service.",
-            captionId,
+            captionId: caption.id,
             videoId: caption.video_id
           },
           400
@@ -289,11 +351,16 @@ export async function onRequestGet({ request, env }) {
         throw new Error("Caption is already processing");
       }
 
-      await updateCaption(env, captionId, {
+      await updateCaption(env, caption.id, {
         status: "processing",
         error_message: ""
       });
-    } else if (!audioUrl) {
+    } else if (!captionId) {
+      // 直接测试音频时，captionId 可以为空。
+      language = queryLanguage || "auto";
+    }
+
+    if (!audioUrl) {
       return jsonResponse(
         {
           ok: false,
@@ -306,19 +373,19 @@ export async function onRequestGet({ request, env }) {
     const audio = await fetchAudio(audioUrl);
     const transcription = await runWhisper(env, audio, language);
 
-    if (captionId) {
-      await updateCaption(env, captionId, {
+    if (caption) {
+      await updateCaption(env, caption.id, {
         status: "done",
         content: transcription.text,
         error_message: "",
-        retry_count: Number(caption?.retry_count || 0)
+        retry_count: Number(caption.retry_count || 0)
       });
     }
 
     return jsonResponse({
       ok: true,
       model: MODEL,
-      captionId: captionId || null,
+      captionId: caption?.id || null,
       videoId: video?.id || null,
       contentType: audio.contentType,
       audioBytes: audio.buffer.byteLength,
@@ -328,7 +395,16 @@ export async function onRequestGet({ request, env }) {
   } catch (error) {
     const message = error?.message || String(error);
     const url = new URL(request.url);
-    const captionId = getParam(url, "captionId");
+    const captionId = getParam(url, "captionId") || captionIdForError;
+
+    const responseData = {
+      ok: false,
+      error: message
+    };
+
+    if (error.recentCaptions) {
+      responseData.recentCaptions = error.recentCaptions;
+    }
 
     if (captionId && env.DB) {
       try {
@@ -348,12 +424,6 @@ export async function onRequestGet({ request, env }) {
       }
     }
 
-    return jsonResponse(
-      {
-        ok: false,
-        error: message
-      },
-      500
-    );
+    return jsonResponse(responseData, 500);
   }
 }
